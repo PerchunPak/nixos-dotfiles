@@ -2,6 +2,14 @@
   programs.lazygit = {
     enable = true;
     settings = {
+      customCommands = [
+        {
+          key = "F";
+          command = "git fetch --prune --all";
+          context = "localBranches";
+          output = "log";
+        }
+      ];
       gui.filterMode = "fuzzy";
       git = {
         diffRenderers = [
