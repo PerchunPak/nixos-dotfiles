@@ -29,7 +29,6 @@
       cll = "cd && clear";
       zz = "zellij";
       "яя" = "zellij";
-      codex = "codex --yolo";
     };
 
     plugins = [

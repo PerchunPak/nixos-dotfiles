@@ -101,6 +101,7 @@ let
 
   wrapper = inputs.wrappers.lib.evalModule ./claude-code.nix;
   claude-code = wrapper.config.wrap { inherit pkgs; };
+  codex = (inputs.wrappers.lib.evalModule ./codex.nix).config.wrap { inherit pkgs; };
 
   statusline = pkgs.writeShellScript "claude-statusline" ''
     input="$("${pkgs.coreutils}/bin/cat")"
@@ -212,6 +213,7 @@ in
 {
   programs.codex = {
     enable = true;
+    package = codex;
     settings = {
       model = "gpt-6.1-sol";
       model_reasoning_effort = "medium";
