@@ -1,5 +1,36 @@
 { pkgs, ... }:
+let
+  buildUbuntuInteractive = pkgs.writeShellApplication {
+    name = "build-ubuntu-interactive";
+    runtimeInputs = [
+      pkgs.coreutils
+      pkgs.docker
+    ];
+    text = ''
+      tmpdir=$(mktemp -d)
+      trap 'rm -rf "$tmpdir"' EXIT
+      docker build --pull --no-cache --tag ubuntu-interactive --file "${./ubuntu-interactive.Dockerfile}" "$tmpdir"
+    '';
+  };
+in
 {
+  systemd.user.services.build-ubuntu-interactive = {
+    Unit.Description = "Rebuild the ubuntu-interactive Docker image";
+    Service = {
+      Type = "oneshot";
+      ExecStart = "${buildUbuntuInteractive}/bin/build-ubuntu-interactive";
+    };
+  };
+
+  systemd.user.timers.build-ubuntu-interactive = {
+    Unit.Description = "Rebuild the ubuntu-interactive Docker image every seven days";
+    Timer = {
+      OnCalendar = "weekly";
+      Persistent = true;
+    };
+    Install.WantedBy = [ "timers.target" ];
+  };
+
   home.packages = [
     (pkgs.writeShellScriptBin "rebuild" ''
       set -ex
@@ -58,21 +89,8 @@
     (pkgs.writeShellScriptBin "ubuntu-interactive" ''
       set -eou pipefail
 
-      build-docker-image() {
-        tmpdir=$(mktemp -d)
-        trap 'rm -rf "$tmpdir"' EXIT
-        docker build --tag ubuntu-interactive --file "${./ubuntu-interactive.Dockerfile}" "$tmpdir"
-      }
-
       if [[ -z "$(docker images -q ubuntu-interactive 2> /dev/null)" ]]; then
-        build-docker-image
-      else
-        build_date=$(docker inspect -f '{{ .Created }}' ubuntu-interactive | head -c 10)
-        echo "Last built the image on $build_date"
-        seven_days_ago=$(date +%F -d '7 days ago')
-        if [[ $build_date < $seven_days_ago ]]; then
-          build-docker-image
-        fi
+        ${buildUbuntuInteractive}/bin/build-ubuntu-interactive
       fi
       docker run --rm -it "$@" ubuntu-interactive
     '')
