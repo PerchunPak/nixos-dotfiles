@@ -6,7 +6,7 @@
         {
           key = "F";
           command = "git fetch --prune --all";
-          context = "localBranches";
+          context = "files";
           output = "log";
         }
       ];
