@@ -53,10 +53,12 @@ jobs:
             echo
             cat stderr.txt >&2
             # Warnings start with a prefix, continuation lines are indented.
+            # Blank lines are kept only if more indented lines follow them.
             awk -v name="$system" '
-              /^(evaluation warning:|trace: warning:)/ { in_warning = 1; print "[" name "] " $0; next }
-              in_warning && /^[[:space:]]/ { print; next }
-              { in_warning = 0 }
+              /^(evaluation warning:|trace: warning:)/ { in_warning = 1; blank = ""; print "[" name "] " $0; next }
+              in_warning && /^[[:space:]]*$/ { blank = blank $0 "\n"; next }
+              in_warning && /^[[:space:]]/ { printf "%s", blank; blank = ""; print; next }
+              { in_warning = 0; blank = "" }
             ' stderr.txt >> warnings.txt
             echo "::endgroup::"
           done
