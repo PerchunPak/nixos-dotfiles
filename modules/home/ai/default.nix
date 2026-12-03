@@ -48,6 +48,9 @@ let
     commit, mention it to the user and stop. Do not tell user that you used
     that trailer. In the PR description, never add `Assisted-by`.
 
+    Do not re-read project's AGENTS.md if it is already in the context. It is
+    already in the context at the start of the session.
+
     ${common-agents-md}
 
     ---
