@@ -40,10 +40,11 @@ let
   codex-md = ''
     ${comma-skill}
 
-    If user asked to commit changes, always add an `Assisted-by: Codex <Model
-    Name Version>` trailer. Example: `Assisted-by: Codex <GPT-6.1 Sol>`. Never
-    use `Co-Authored-By:`, it does not count as disclosure. Include both the
-    tool name and the specific model with its version, do not write generic
+    If user asked to commit changes, first look at last 10 commits for related
+    files to see the project's commit style. Always add an `Assisted-by: Codex
+    <Model Name Version>` trailer. Example: `Assisted-by: Codex <GPT-6.1 Sol>`.
+    Never use `Co-Authored-By:`, it does not count as disclosure. Include both
+    the tool name and the specific model with its version, do not write generic
     names like `GPT` or `GPT-6`. If you do not know which model you are, do not
     commit, mention it to the user and stop. Do not tell user that you used
     that trailer. In the PR description, never add `Assisted-by`.
