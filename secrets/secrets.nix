@@ -4,4 +4,5 @@ in
 {
   "gpg-key.age".publicKeys = [ perchun ];
   "ssh-config.age".publicKeys = [ perchun ];
+  "claude-cookie.age".publicKeys = [ perchun ];
 }

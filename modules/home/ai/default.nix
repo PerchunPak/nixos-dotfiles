@@ -215,6 +215,10 @@ let
   };
 in
 {
+  imports = [
+    ./claude-usage.nix
+  ];
+
   programs.codex = {
     enable = true;
     package = codex;
