@@ -2,7 +2,7 @@
 {
   imports = [
     inputs.nixos-wsl.nixosModules.default
-    ../../../manual-modules/impermanence-stub
+    ../../../manual-modules/impermanence-wsl
   ];
 
   networking.hostName = "perchun-wsl";
@@ -11,12 +11,10 @@
   my = {
     gui.enable = false;
     user.password = "$y$j9T$MOnKRLa06LS3z.zByavxg0$rqF5HHow3ZgcPJniHR7uu4aC64Kqtke4vE/SZiWVuv7";
+    btrfs-snapshots.enable = true;
   };
 
   wsl.enable = true;
   wsl.defaultUser = "perchun";
   wsl.interop.includePath = false;
-
-  # on my desktop, impermanence clears it
-  boot.tmp.cleanOnBoot = true;
 }
