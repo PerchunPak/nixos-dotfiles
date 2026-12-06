@@ -13,11 +13,13 @@
           oneOf [
             (listOf attrs)
             attrs
+            null
           ];
         description = ''
           A list of monitors passed down to hyprland
           https://wiki.hyprland.org/Configuring/Monitors/
         '';
+        default = null;
       };
     };
   };

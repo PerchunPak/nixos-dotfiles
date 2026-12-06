@@ -55,7 +55,7 @@ let
 in
 {
   wayland.windowManager.hyprland = lib.mkIf nixosConfig.my.gui.enable {
-    settings = {
+    settings = lib.mkIf (cfg.monitors != null) {
       monitor = cfg.monitors;
     };
 

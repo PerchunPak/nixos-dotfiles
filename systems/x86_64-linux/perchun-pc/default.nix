@@ -17,10 +17,15 @@
     hyprland.monitors = [
       {
         output = "DP-2";
-        mode = "2560x1440@239.97";
+        mode = "2560x1440@180.00Hz";
         position = "0x0";
         scale = 1;
-        bitdepth = 10;
+      }
+      {
+        output = "HDMI-A-3";
+        mode = "1920x1080@60.00Hz";
+        position = "2560x0";
+        scale = 1;
       }
     ];
     btrfs-snapshots.enable = true;
