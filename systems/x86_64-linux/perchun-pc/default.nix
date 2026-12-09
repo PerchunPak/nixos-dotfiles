@@ -30,6 +30,7 @@
     ];
     btrfs-snapshots.enable = true;
     wifi.disableOnBoot = true;
+    tailscale.personal.enable = true;
     amdgpu.enable = true;
     # flatpak.enable = true;
   };

@@ -12,6 +12,7 @@
     gui.enable = false;
     user.password = "$y$j9T$MOnKRLa06LS3z.zByavxg0$rqF5HHow3ZgcPJniHR7uu4aC64Kqtke4vE/SZiWVuv7";
     btrfs-snapshots.enable = true;
+    tailscale.personal.enable = true;
   };
 
   wsl.enable = true;
