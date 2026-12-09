@@ -11,6 +11,8 @@
 
   networking.hostName = "perchun-pc";
 
+  boot.kernelModules = [ "nct6775" ];
+
   my = {
     user.password = "$y$j9T$d9jmKHxBK8BbsxiDQ94GV/$7x8GrN32KPK7cX9zWPaOwjDfqb58d7cvjDw3/f/Fg81";
     gui.enable = true;
