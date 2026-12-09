@@ -50,7 +50,7 @@ in
 
         serviceConfig = {
           Type = "notify";
-          ExecStart = "${package}/bin/tailscaled --tun=userspace-networking --port=41642 --statedir=/var/lib/tailscale-personal --socket=${socket}";
+          ExecStart = "${package}/bin/tailscaled --tun=userspace-networking --socks5-server=localhost:1055 --outbound-http-proxy-listen=localhost:1055 --port=41642 --statedir=/var/lib/tailscale-personal --socket=${socket}";
           Restart = "on-failure";
           RuntimeDirectory = "tailscale-personal";
           RuntimeDirectoryMode = "0755";
