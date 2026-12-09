@@ -7,8 +7,10 @@
   config = {
     my.persistence = {
       directories = [
+        ".cache/cargo-xwin"
         ".cache/huggingface"
         ".cache/nix"
+        ".cargo"
         ".config/Actual"
         ".config/Signal"
         ".config/asciinema"
@@ -20,6 +22,7 @@
         ".local/share/docker"
         ".local/share/flatpak"
         ".local/state/wireplumber"
+        ".rustup"
         ".steam"
         "ai"
         "dev"
