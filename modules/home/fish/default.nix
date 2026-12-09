@@ -29,6 +29,7 @@
       cll = "cd && clear";
       zz = "zellij";
       "яя" = "zellij";
+      ssh-pc = "ssh -o 'ProxyCommand=tailscale-personal nc %h %p' perchun@100.107.234.92";
     };
 
     plugins = [
