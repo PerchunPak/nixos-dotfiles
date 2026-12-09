@@ -14,6 +14,8 @@
         arRPC = true;
         discordBranch = "stable";
         minimizeToTray = false;
+        splashColor = "rgb(243, 243, 244)";
+        splashBackground = "rgb(44, 45, 50)";
       };
       # nix-instantiate --eval -E 'with (import <nixpkgs> {}).lib; fromJSON (readFile ./settings/settings.json)' | nixfmt - > ~/dotfiles/modules/home/equibop/settings.nix
       equicord.settings = import ./settings.nix;
