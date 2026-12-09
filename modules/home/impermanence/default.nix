@@ -12,6 +12,7 @@
         ".config/Actual"
         ".config/Signal"
         ".config/asciinema"
+        ".config/glab-cli"
         ".config/harper-ls"
         ".local/share/Actual"
         ".local/share/DBeaverData"

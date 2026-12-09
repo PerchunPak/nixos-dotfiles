@@ -33,12 +33,6 @@
     ripgrep.enable = true;
   };
 
-  my.persistence = {
-    directories = [
-      ".config/glab-cli"
-    ];
-  };
-
   home.packages =
     with pkgs;
     lib.mkMerge [
