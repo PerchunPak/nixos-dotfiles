@@ -62,6 +62,7 @@
     "btrfs"
     "exfat"
     "ntfs"
+    "sshfs"
     "virtiofsd"
     "xfs"
   ];
