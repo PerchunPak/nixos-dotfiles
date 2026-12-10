@@ -279,6 +279,15 @@ in
 
   home.file.".grok/AGENTS.md".text = grok-md;
 
+  home.sessionVariables = {
+    GROK_CLAUDE_AGENTS_ENABLED = "false";
+    GROK_CLAUDE_HOOKS_ENABLED = "false";
+    GROK_CLAUDE_MCPS_ENABLED = "false";
+    GROK_CLAUDE_RULES_ENABLED = "false";
+    GROK_CLAUDE_SKILLS_ENABLED = "false";
+    GROK_CLAUDE_SESSIONS_ENABLED = "false";
+  };
+
   # Home Manager normally exposes generated settings as read-only store
   # symlinks. Replace those links with writable copies after activation, and
   # restore the declarative copies whenever the user manager starts.
