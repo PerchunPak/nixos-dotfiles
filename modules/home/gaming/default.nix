@@ -30,8 +30,9 @@ in
     home.packages =
       with pkgs;
       [
-        wineWow64Packages.waylandFull
         heroic
+        protonplus
+        wineWow64Packages.waylandFull
       ]
       ++ cfg.additional-games;
   };
