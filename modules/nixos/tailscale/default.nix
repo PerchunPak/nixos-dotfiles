@@ -16,6 +16,7 @@ in
   config = lib.mkMerge [
     {
       my.persistence.directories = [ "/var/lib/tailscale" ];
+      networking.firewall.trustedInterfaces = [ config.services.tailscale.interfaceName ];
 
       services.tailscale = {
         enable = true;
