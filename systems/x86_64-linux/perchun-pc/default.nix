@@ -30,6 +30,10 @@
         scale = 1;
       }
     ];
+    hyprland.gpus = {
+      dgpu = "0000:03:00.0";
+      igpu = "0000:72:00.0";
+    };
     btrfs-snapshots.enable = true;
     wifi.disableOnBoot = true;
     tailscale.personal.enable = true;
