@@ -118,6 +118,17 @@ let
       };
     };
   };
+
+  grammarly =
+    # https://gitlab.com/rycee/nur-expressions/-/work_items/430
+    assert lib.assertMsg (
+      lib.getVersion rycee-nur.firefox-addons.grammarly == "8.939.0"
+    ) "Grammarly changed in rycee-nur; review the 8.937.0 pin.";
+    rycee-nur.firefox-addons.grammarly.override {
+      version = "8.937.0";
+      url = "https://addons.mozilla.org/firefox/downloads/file/4774290/grammarly_1-8.937.0.xpi";
+      sha256 = "d8f2deca5a0d23d8d072ed24548d3897eef19bc871556b18d7c09e91c07139b7";
+    };
 in
 {
   imports = [
