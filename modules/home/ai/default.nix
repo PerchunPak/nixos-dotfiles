@@ -36,6 +36,8 @@ let
 
     If you want to write a Python script and need dependencies, create a uv
     script.
+
+    Never commit, push or reply to comments without permission
   '';
   codex-md = ''
     ${comma-skill}
