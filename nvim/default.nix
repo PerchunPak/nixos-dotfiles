@@ -27,13 +27,13 @@ inputs:
 
       # language servers
       astro-language-server
-      basedpyright
       bash-language-server
       graphql-language-service-cli
       harper
       lua-language-server
       marksman
       nixd
+      pyrefly
       ruff
       rust-analyzer
       svelte-language-server

@@ -45,16 +45,12 @@ return {
     },
   },
   {
-    'basedpyright',
+    'pyrefly',
     lsp = {
       settings = {
-        basedpyright = {
-          analysis = {
+        python = {
+          pyrefly = {
             diagnosticMode = 'workspace',
-            diagnosticSeverityOverrides = {
-              reportAny = 'none',
-              reportImplicitStringConcatenation = 'none',
-            },
           },
         },
       },
