@@ -6,104 +6,141 @@
   ...
 }:
 let
-  comma-skill = ''
-    Run every command bare on the first attempt. Only after it fails with
-    "command not found" may you re-run it as `, <command>`.
+  # NOTE: if editing, don't add final . to the end of a paragraph
+  mkAgentsMd =
+    {
+      tool,
+      exampleModel,
+      genericNames,
+      prFooters,
+      behaviour ? [ ],
+      git ? [ ],
+    }:
+    let
+      section = title: paragraphs: "## ${title}\n\n" + lib.concatMapStringsSep "\n\n" lib.trim paragraphs;
+    in
+    lib.concatStringsSep "\n\n" [
+      (section "Behaviour" (
+        [
+          ''
+            If the prompt is a question, answer it. Take action only when the
+            user explicitly asks for it. You can take read-only actions though,
+            such as reading files or googling. This does not apply to questions
+            that start with "can" (e.g. can you do x?)
+          ''
+        ]
+        ++ behaviour
+        ++ [
+          ''
+            If the user asks for an HTML report, always use a dark color scheme
+          ''
+        ]
+      ))
+      (section "Shell" [
+        ''
+          Run every command bare on the first attempt. Only after it fails with
+          "command not found" may you re-run it as `, <command>`
+        ''
+        ''
+          Never put `,` in a command's first attempt, including when you are
+          unsure whether the binary exists. Running it is how you find out.
+          `,` also exists on remote servers. `,` does not work on Windows `.exe`
+        ''
+        ''
+          ```console
+          $ glob **/*.py
+          bash: glob: command not found
+          $ , glob **/*.py     # correct: only after the failure above
+          $ , rg foo           # wrong: rg was never tried bare
+          ```
+        ''
+        ''
+          Prefer ripgrep and `fd` over `grep` and `find`
+        ''
+      ])
+      (section "Code" [
+        ''
+          Write comments only where the code does not explain itself
+        ''
+        ''
+          If a Python script needs dependencies, write it as a uv script
+        ''
+      ])
+      (section "Git" (
+        [
+          ''
+            Never commit, push or reply to comments without the user's
+            permission
+          ''
+          ''
+            When committing on the default branch (e.g. main or master), commit
+            directly on it. Create a feature branch only when instructed
+          ''
+        ]
+        ++ git
+        ++ [
+          ''
+            Every commit gets an `Assisted-by: ${tool} <Model Name Version>`
+            trailer, e.g. `Assisted-by: ${tool} <${exampleModel}>`. Include
+            both the tool name and the specific model with its version, not
+            generic names like ${genericNames}. `Co-Authored-By:` does not count
+            as disclosure, never use it. If you do not know which model you
+            are, do not commit, tell the user and stop. Do not mention the
+            trailer to the user. Never add ${prFooters} to a PR description
+          ''
+        ]
+      ))
+      "---"
+      (builtins.readFile ./unslop.md)
+    ];
 
-    Never put `,` in a command's first attempt, including when you are unsure
-    whether the binary exists. Running it is how you find out.
-
-    $ glob **/*.py
-    bash: glob: command not found
-    $ , glob **/*.py     # correct: only after the failure above
-    $ , rg foo           # wrong: rg was never tried bare
-
-    NOTE: `,` also exists on remote servers
-  '';
-  common-agents-md = ''
-    If user asks for an HTML report, always use dark scheme.
-
-    If prompt is a question, answer it. Do not decide to do action unless user
-    explicitly asks to.
-
-    Prefer to use ripgrep and `fd` over usual UNIX `grep` and `find`.
-
-    Do not add unnecessary and obvious comments in code.
-
-    If user asks you to commit, and the current branch is the default one (e.g.
-    main or master), commit directly on this branch. Do not create a feature
-    branch unless instructed otherwise.
-
-    If you want to write a Python script and need dependencies, create a uv
-    script.
-
-    Never commit, push or reply to comments without permission
-  '';
-  codex-md = ''
-    ${comma-skill}
-
-    If user asked to commit changes, first look at last 10 commits for related
-    files to see the project's commit style. Always add an `Assisted-by: Codex
-    <Model Name Version>` trailer. Example: `Assisted-by: Codex <GPT-6.1 Sol>`.
-    Never use `Co-Authored-By:`, it does not count as disclosure. Include both
-    the tool name and the specific model with its version, do not write generic
-    names like `GPT` or `GPT-6`. If you do not know which model you are, do not
-    commit, mention it to the user and stop. Do not tell user that you used
-    that trailer. In the PR description, never add `Assisted-by`.
-
-    Do not re-read project's AGENTS.md if it is already in the context. It is
-    already in the context at the start of the session.
-
-    ${common-agents-md}
-
-    ---
-
-    ${builtins.readFile ./unslop.md}
-  '';
-  claude-md = ''
-    NEVER spawn agents unless the user asks to.
-
-    Before major tool-call groups, provide one concise progress update. Between
-    major phases, report what was completed and what comes next. Do not expose
-    private chain-of-thought or narrate routine commands.
-
-    ${comma-skill}
-
-    If user asked to commit changes, always add an `Assisted-by: Claude Code
-    <Model Name Version>` trailer. Example: `Assisted-by: Claude Code <Claude
-    Opus 5.5>`. Never use `Co-Authored-By:`, it does not count as disclosure.
-    Include both the tool name and the specific model with its version, do not
-    write generic names like `Claude` or `Claude Opus`. If you do not know
-    which model you are, do not commit, mention it to the user and stop. Do not
-    tell user that you used that trailer. In the PR description, never add
-    `Assisted-by` or `Generated with Claude Code`.
-
-    Do not use built-in commit tool, always invoke `git commit` manually.
-
-    NEVER use Claude artifacts.
-    ${common-agents-md}
-
-    ---
-
-    ${builtins.readFile ./unslop.md}
-  '';
-  grok-md = ''
-    ${comma-skill}
-
-    If user asked to commit changes, always add an `Assisted-by: Grok Build
-    <Model Name Version>` trailer. Example: `Assisted-by: Grok Build <Grok
-    4.7>`. Never use `Co-Authored-By:`, it does not count as disclosure.
-    Include both the tool name and the specific model with its version, do not
-    write generic names like `Grok`. If you do not know which model you are, do
-    not commit, mention it to the user and stop. Do not tell user that you used
-    that trailer. In the PR description, never add `Assisted-by`.
-
-    ${common-agents-md}
-
-    ---
-
-    ${builtins.readFile ./unslop.md}
-  '';
+  codex-md = mkAgentsMd {
+    tool = "Codex";
+    exampleModel = "GPT-6.1 Sol";
+    genericNames = "`GPT` or `GPT-6`";
+    prFooters = "`Assisted-by`";
+    behaviour = [
+      ''
+        The project's AGENTS.md is already in context at session start. Do not
+        re-read it
+      ''
+    ];
+    git = [
+      ''
+        Before committing, look at the last 10 commits touching related files
+        and follow the project's commit style
+      ''
+    ];
+  };
+  claude-md = mkAgentsMd {
+    tool = "Claude Code";
+    exampleModel = "Claude Opus 5.5";
+    genericNames = "`Claude` or `Claude Opus`";
+    prFooters = "`Assisted-by` or `Generated with Claude Code`";
+    behaviour = [
+      ''
+        NEVER spawn agents unless the user asks to
+      ''
+      ''
+        NEVER use Claude artifacts
+      ''
+      ''
+        Before major tool-call groups, provide one concise progress update.
+        Between major phases, report what was completed and what comes next
+      ''
+    ];
+    git = [
+      ''
+        Commit by running `git commit` yourself, not the built-in commit tool
+      ''
+    ];
+  };
+  grok-md = mkAgentsMd {
+    tool = "Grok Build";
+    exampleModel = "Grok 4.7";
+    genericNames = "`Grok`";
+    prFooters = "`Assisted-by`";
+  };
 
   wrapper = inputs.wrappers.lib.evalModule ./claude-code.nix;
   claude-code = wrapper.config.wrap { inherit pkgs; };
