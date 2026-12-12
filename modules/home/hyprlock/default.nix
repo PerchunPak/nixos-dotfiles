@@ -80,6 +80,17 @@
         valign = "center";
       }
 
+      # Capslock warning
+      {
+        text = "cmd[update:250] grep -qx 1 /sys/class/leds/*::capslock/brightness && echo '<b><i>Capslock is enabled</i></b>'";
+        color = "$text";
+        font_size = 14;
+
+        position = "0, -150";
+        halign = "center";
+        valign = "center";
+      }
+
       # Layout
       {
         monitor = "";
