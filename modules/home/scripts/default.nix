@@ -47,6 +47,36 @@
       exec "$@"
     '')
 
+    (pkgs.writeShellScriptBin "rm-ro" ''
+      set -euo pipefail
+      btrfs=${pkgs.btrfs-progs}/bin/btrfs
+
+      if [ $# -eq 0 ]; then
+        echo "usage: rm-ro FILE..." >&2
+        exit 1
+      fi
+
+      status=0
+      for file in "$@"; do
+        subvol=$(realpath -- "$(dirname -- "$file")")
+        # A btrfs subvolume root always has inode number 256
+        while [ "$(stat -c %i -- "$subvol")" -ne 256 ]; do
+          subvol=$(dirname -- "$subvol")
+        done
+
+        if [ "$("$btrfs" property get -ts "$subvol" ro)" = "ro=true" ]; then
+          sudo "$btrfs" property set -ts "$subvol" ro false
+          trap 'sudo "$btrfs" property set -ts "$subvol" ro true' EXIT
+          sudo rm -rf -- "$file" || status=1
+          sudo "$btrfs" property set -ts "$subvol" ro true
+          trap - EXIT
+        else
+          rm -rf -- "$file" || status=1
+        fi
+      done
+      exit "$status"
+    '')
+
     (pkgs.writeShellScriptBin "kill-hypr" ''
       set -e
 
