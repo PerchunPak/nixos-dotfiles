@@ -29,6 +29,7 @@ let
         grammarly
         historyblock
         improved-tube
+        mouse-pinch-to-zoom
         refined-github
         sponsorblock
         stylus
@@ -116,6 +117,24 @@ let
           definedAliases = [ "@np" ];
         };
       };
+    };
+  };
+
+  mouse-pinch-to-zoom = rycee-nur.firefox-addons.buildFirefoxXpiAddon {
+    pname = "mouse-pinch-to-zoom";
+    version = "2.4.1";
+    addonId = "mouse-pinch-to-zoom@niziolek.dev";
+    url = "https://addons.mozilla.org/firefox/downloads/file/4123119/mouse_pinch_to_zoom-2.4.1.xpi";
+    sha256 = "628e930159cd16e41c91cd51422c629f6aba02689f14f12275c5f72499843f53";
+    meta = with lib; {
+      description = "Zoom in on a specific part of the website, like you would with a touchpad gesture!";
+      license = licenses.mpl20;
+      mozPermissions = [
+        "storage"
+        "notifications"
+        "<all_urls>"
+      ];
+      platforms = platforms.all;
     };
   };
 in
