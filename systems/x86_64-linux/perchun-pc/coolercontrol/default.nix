@@ -82,6 +82,7 @@ in
         fan6.profile_uid = profiles.unmanaged;
         fan7.profile_uid = profiles.unmanaged;
       };
+      device-settings.${devices.gpu}.fan1.profile_uid = profiles.gpu;
 
       profiles = [
         {
