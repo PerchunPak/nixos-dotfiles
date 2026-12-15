@@ -331,6 +331,8 @@ in
   # symlinks. Replace those links with writable copies after activation, and
   # restore the declarative copies whenever the user manager starts.
   home.file = {
+    ".codex/skills/frontend-design".source =
+      config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.claude/plugins/marketplaces/claude-plugins-official/plugins/frontend-design/skills/frontend-design";
     ".codex/config.toml".force = true;
     "${config.home.homeDirectory}/.claude/settings.json".force = true;
   };
