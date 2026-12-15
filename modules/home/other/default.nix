@@ -62,6 +62,7 @@
         nix-diff-rs
         nixfmt
         nixpkgs-review
+        perl
         pulseaudio
         rustc
         tabiew
