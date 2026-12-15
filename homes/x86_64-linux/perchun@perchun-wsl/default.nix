@@ -1,4 +1,4 @@
-{ ... }:
+{ lib, pkgs, ... }:
 {
   home = {
     username = "perchun";
@@ -7,6 +7,12 @@
 
   my = {
   };
+
+  programs.rbw.settings.pinentry = lib.mkForce (
+    pkgs.writeShellScriptBin "pinentry-windows" ''
+      exec "/mnt/c/Program Files/Gpg4win/bin/pinentry.exe" "$@"
+    ''
+  );
 
   # `allowUnfree` for experimental nix commands
   xdg.enable = true;
