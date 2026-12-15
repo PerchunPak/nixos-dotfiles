@@ -42,6 +42,7 @@
           enableUnfree = true; # enable .rar
         })
         ansifilter
+        bc
         bintools
         brightnessctl
         btdu # ncdu for btrfs
