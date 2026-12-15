@@ -15,7 +15,20 @@
     tailscale.personal.enable = true;
   };
 
-  wsl.enable = true;
-  wsl.defaultUser = "perchun";
-  wsl.interop.includePath = false;
+  wsl = {
+    enable = true;
+    defaultUser = "perchun";
+    interop.includePath = false;
+
+    extraBin = [
+      {
+        src = "/init";
+        name = "wslinfo";
+      }
+      {
+        src = "/init";
+        name = "mount.drvfs";
+      }
+    ];
+  };
 }
