@@ -1,4 +1,4 @@
-{ ... }:
+{ pkgs, ... }:
 {
   imports = [
     ./hardware-configuration.nix
@@ -12,6 +12,12 @@
   networking.hostName = "perchun-pc";
 
   boot.kernelModules = [ "nct6775" ];
+
+  # Eternico webcam
+  services.udev.extraRules = ''
+    ACTION=="add", SUBSYSTEM=="video4linux", ATTR{index}=="0", ATTRS{idVendor}=="32e6", ATTRS{idProduct}=="d412", \
+      RUN+="${pkgs.v4l-utils}/bin/v4l2-ctl -d $devnode -c white_balance_automatic=0 -c white_balance_temperature=2800 -c brightness=7 -c contrast=33 -c saturation=29 -c hue=0 -c gamma=165"
+  '';
 
   my = {
     user.password = "$y$j9T$d9jmKHxBK8BbsxiDQ94GV/$7x8GrN32KPK7cX9zWPaOwjDfqb58d7cvjDw3/f/Fg81";
