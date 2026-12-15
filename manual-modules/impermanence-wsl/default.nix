@@ -151,6 +151,27 @@ in
 
   system.build.wslBtrfsMigrate = migrate;
 
+  # WSL starts plan9 (the \\wsl.localhost server) before /sbin/init, so it
+  # keeps serving the ext4 disk after pivot_root, where /home is a stale
+  # pre-migration copy. Mounts inside ${ext4Root} are visible to it. / is
+  # shared, so persistence mounts added under /home later propagate too
+  systemd.services.wsl-expose-home = {
+    description = "Expose the btrfs /home to Windows (\\\\wsl.localhost)";
+    wantedBy = [ "multi-user.target" ];
+    after = [ "local-fs.target" ];
+    unitConfig.ConditionPathIsMountPoint = ext4Root;
+    serviceConfig = {
+      Type = "oneshot";
+      RemainAfterExit = true;
+    };
+    path = [ pkgs.util-linux ];
+    script = ''
+      if ! mountpoint -q ${ext4Root}/home; then
+        mount --rbind /home ${ext4Root}/home
+      fi
+    '';
+  };
+
   system.activationScripts.wslBtrfsInit = lib.stringAfter [ "shimSystemd" "etc" ] ''
     ext4=/
     if ${pkgs.util-linux}/bin/mountpoint -q ${ext4Root}; then
