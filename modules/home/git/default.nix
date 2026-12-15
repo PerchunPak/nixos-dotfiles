@@ -12,6 +12,11 @@
   programs.git = {
     enable = true;
     lfs.enable = true;
+    ignores = [
+      ".claude/"
+      ".codex/"
+      ".grok/"
+    ];
     signing = {
       format = "openpgp";
       key = "313F67D1EAB770F9";
