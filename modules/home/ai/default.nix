@@ -85,7 +85,7 @@ let
             both the tool name and the specific model with its version, not
             generic names like ${genericNames}. `Co-Authored-By:` does not count
             as disclosure, never use it. If you do not know which model you
-            are, do not commit, tell the user and stop. Do not mention the
+            are, do not commit, ask the user and stop. Do not mention the
             trailer to the user. Never add ${prFooters} to a PR description
           ''
         ]
