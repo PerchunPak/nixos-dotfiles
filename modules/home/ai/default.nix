@@ -296,7 +296,6 @@ in
   programs.claude-code = {
     enable = true;
     package = claude-code;
-    # gpt doesn't output thinking summaries without this
     context = claude-md;
     settings = {
       model = "opus";
@@ -346,6 +345,10 @@ in
               source = pkgs.writeTextDir "SKILL.md" (builtins.readFile source);
             }
           ) localSkills
+          // {
+            ".${harness}/skills/writing-for-agents".source =
+              "${mattpocock}/skills/productivity/writing-for-agents";
+          }
         )
         [
           "grok"
