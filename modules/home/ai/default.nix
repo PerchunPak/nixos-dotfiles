@@ -76,6 +76,10 @@ let
             When committing on the default branch (e.g. main or master), commit
             directly on it. Create a feature branch only when instructed
           ''
+          ''
+            Never put emoji in the commit message or description. Even if other
+            commits nearby already do that
+          ''
         ]
         ++ git
         ++ [
