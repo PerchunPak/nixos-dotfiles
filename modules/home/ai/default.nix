@@ -145,6 +145,7 @@ let
   wrapper = inputs.wrappers.lib.evalModule ./claude-code.nix;
   claude-code = wrapper.config.wrap { inherit pkgs; };
   codex = (inputs.wrappers.lib.evalModule ./codex.nix).config.wrap { inherit pkgs; };
+  lumo = (inputs.wrappers.lib.evalModule ./lumo.nix).config.wrap { inherit pkgs; };
 
   statusline = pkgs.writeShellScript "claude-statusline" ''
     input="$("${pkgs.coreutils}/bin/cat")"
@@ -311,9 +312,10 @@ in
     };
   };
 
-  home.packages = [
-    pkgs.t3code
-    pkgs.grok-build
+  home.packages = with pkgs; [
+    grok-build
+    lumo
+    t3code
   ];
 
   home.file.".grok/AGENTS.md".text = grok-md;
@@ -353,9 +355,11 @@ in
   my.persistence = {
     directories = [
       ".cache/claude-cli-nodejs"
+      ".cache/lumo"
       ".claude"
       ".codex"
       ".grok"
+      ".lumo"
       ".t3"
     ];
     files = [ ".claude.json" ];

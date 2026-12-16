@@ -109,6 +109,7 @@
             "7zz"
             "claude-code"
             "grok-build"
+            "proton-lumo-code"
             "steam"
             "steam-original"
             "steam-run"

@@ -290,11 +290,11 @@
     },
     "nixpkgs": {
       "locked": {
-        "lastModified": 1797354139,
-        "narHash": "sha256-KWFuRYZyO/gbcOuOCcUvFH2fdxx9Ob4h/3858B6k4u8=",
+        "lastModified": 1797434939,
+        "narHash": "sha256-24KrF+ppszpG51n4k8G8QgUlLMYBks1sh/z2gxS02rE=",
         "owner": "PerchunPak",
         "repo": "nixpkgs",
-        "rev": "34a6b4fbe133ab8d7e66fe7530ebd7950700bddc",
+        "rev": "dd431fc5d85b7efdbdfd1e985de81caf1eba2eb4",
         "type": "github"
       },
       "original": {
