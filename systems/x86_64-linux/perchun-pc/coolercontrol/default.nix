@@ -16,6 +16,8 @@ let
     cpu = "f7675f89-d9ab-4a1f-bbc0-07c051face6a";
     gpu = "8aa83c35-c8f8-4f44-baa2-8990442717fa";
     nvme = "aab1f69e-69ac-4cc3-bde2-a7d7dfe4a3b2";
+    cpuCase = "926716ef-2a4c-4f1e-b7b7-20006ae37370";
+    gpuCase = "95449d22-f53b-421a-9d9d-415dbb9869b9";
     caseFans = "5aed49ac-9940-4b8a-bd0d-2cd33bcb9818";
     ram1 = "3bd52bc1-161f-4242-85e0-c56eb66ba30f";
     ram2 = "6f3058f6-eefe-41c7-9d6c-8d40aada0f60";
@@ -106,7 +108,19 @@ in
           ]
           [
             70.0
-            80
+            45
+          ]
+          [
+            78.0
+            60
+          ]
+          [
+            85.0
+            85
+          ]
+          [
+            90.0
+            100
           ]
           [
             100.0
@@ -127,8 +141,64 @@ in
             30
           ]
           [
+            75.0
+            40
+          ]
+          [
             80.0
-            80
+            50
+          ]
+          [
+            85.0
+            65
+          ]
+          [
+            95.0
+            100
+          ]
+          [
+            100.0
+            100
+          ]
+        ])
+        (graph profiles.cpuCase "CPU Case Curve" devices.cpu "temp1" [
+          [
+            0.0
+            0
+          ]
+          [
+            80.0
+            0
+          ]
+          [
+            85.0
+            40
+          ]
+          [
+            90.0
+            100
+          ]
+          [
+            100.0
+            100
+          ]
+        ])
+        (graph profiles.gpuCase "GPU Case Curve" devices.gpu "temp2" [
+          [
+            0.0
+            0
+          ]
+          [
+            83.0
+            0
+          ]
+          [
+            88.0
+            40
+          ]
+          [
+            95.0
+            100
           ]
           [
             100.0
@@ -167,8 +237,8 @@ in
           p_type = "Mix";
           function_uid = "0";
           member_profile_uids = [
-            profiles.cpu
-            profiles.gpu
+            profiles.cpuCase
+            profiles.gpuCase
             profiles.nvme
             profiles.ram1
             profiles.ram2
