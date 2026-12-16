@@ -91,7 +91,7 @@ let
         ]
       ))
       "---"
-      (builtins.readFile ./unslop.md)
+      (builtins.readFile ./skills/unslop.md)
     ];
 
   codex-md = mkAgentsMd {
@@ -229,6 +229,11 @@ let
     hash = "sha256-N5tpUIHO2VFeJntBTl6/VLDIVpqoshwFxNJlfXXUwsQ=";
   };
 
+  localSkills = {
+    init-frontend = ./skills/init-frontend.md;
+    init-python = ./skills/init-python.md;
+  };
+
   resetAiConfigs = pkgs.writeShellApplication {
     name = "reset-ai-configs";
     text = ''
@@ -283,7 +288,7 @@ in
       notice.hide_rate_limit_model_nudge = true;
     };
     context = codex-md;
-    skills = {
+    skills = localSkills // {
       writing-for-agents = "${mattpocock}/skills/productivity/writing-for-agents";
     };
   };
@@ -307,7 +312,7 @@ in
       awaySummaryEnabled = false;
       spinnerTipsEnabled = false;
     };
-    skills = {
+    skills = localSkills // {
       writing-for-agents = "${mattpocock}/skills/productivity/writing-for-agents";
     };
   };
@@ -317,8 +322,6 @@ in
     lumo
     t3code
   ];
-
-  home.file.".grok/AGENTS.md".text = grok-md;
 
   home.sessionVariables = {
     GROK_CLAUDE_AGENTS_ENABLED = "false";
@@ -332,12 +335,30 @@ in
   # Home Manager normally exposes generated settings as read-only store
   # symlinks. Replace those links with writable copies after activation, and
   # restore the declarative copies whenever the user manager starts.
-  home.file = {
-    ".codex/skills/frontend-design".source =
-      config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.claude/plugins/marketplaces/claude-plugins-official/plugins/frontend-design/skills/frontend-design";
-    ".codex/config.toml".force = true;
-    "${config.home.homeDirectory}/.claude/settings.json".force = true;
-  };
+  home.file =
+    lib.mergeAttrsList (
+      map
+        (
+          harness:
+          lib.mapAttrs' (
+            name: source:
+            lib.nameValuePair ".${harness}/skills/${name}" {
+              source = pkgs.writeTextDir "SKILL.md" (builtins.readFile source);
+            }
+          ) localSkills
+        )
+        [
+          "grok"
+          "lumo"
+        ]
+    )
+    // {
+      ".grok/AGENTS.md".text = grok-md;
+      ".codex/skills/frontend-design".source =
+        config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.claude/plugins/marketplaces/claude-plugins-official/plugins/frontend-design/skills/frontend-design";
+      ".codex/config.toml".force = true;
+      "${config.home.homeDirectory}/.claude/settings.json".force = true;
+    };
 
   home.activation.resetAiConfigs = inputs.home-manager.lib.hm.dag.entryAfter [ "linkGeneration" ] ''
     run ${lib.getExe resetAiConfigs}
