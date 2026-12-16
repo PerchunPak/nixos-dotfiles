@@ -48,7 +48,7 @@
           insteadOf = [ "https://git.alteryx.com/" ];
         };
         "ssh://git@git-ssh.lab.pupa.observer/" = {
-          insteadOf = [ "https://git.lab.pupa.observer" ];
+          insteadOf = [ "https://git.lab.pupa.observer/" ];
         };
       };
       tag.gpgSign = false;
