@@ -141,6 +141,12 @@ let
     genericNames = "`Grok`";
     prFooters = "`Assisted-by`";
   };
+  lumo-md = mkAgentsMd {
+    tool = "Lumo Code";
+    exampleModel = "Lumo Max";
+    genericNames = "`Lumo`";
+    prFooters = "`Assisted-by`";
+  };
 
   wrapper = inputs.wrappers.lib.evalModule ./claude-code.nix;
   claude-code = wrapper.config.wrap { inherit pkgs; };
@@ -357,6 +363,7 @@ in
     )
     // {
       ".grok/AGENTS.md".text = grok-md;
+      ".lumo/memory.md".text = lumo-md;
       ".codex/skills/frontend-design".source =
         config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.claude/plugins/marketplaces/claude-plugins-official/plugins/frontend-design/skills/frontend-design";
       ".codex/config.toml".force = true;
