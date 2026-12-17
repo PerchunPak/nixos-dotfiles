@@ -152,10 +152,34 @@ let
     prFooters = "`Assisted-by`";
   };
 
-  wrapper = inputs.wrappers.lib.evalModule ./claude-code.nix;
-  claude-code = wrapper.config.wrap { inherit pkgs; };
-  codex = (inputs.wrappers.lib.evalModule ./codex.nix).config.wrap { inherit pkgs; };
-  lumo = (inputs.wrappers.lib.evalModule ./lumo.nix).config.wrap { inherit pkgs; };
+  # Environment for every agent harness. T3 Code spawns the wrapped binaries,
+  # so it gets these too
+  agentEnv = {
+    config.envDefault = {
+      # Print prek output only for failed hooks
+      PREK_QUIET = "1";
+    };
+  };
+  wrapAgent =
+    module:
+    (inputs.wrappers.lib.evalModule {
+      imports = [
+        module
+        agentEnv
+      ];
+    }).config.wrap
+      { inherit pkgs; };
+
+  claude-code = wrapAgent ./claude-code.nix;
+  codex = wrapAgent ./codex.nix;
+  lumo = wrapAgent ./lumo.nix;
+  grok-build = wrapAgent (
+    { wlib, pkgs, ... }:
+    {
+      imports = [ wlib.modules.default ];
+      config.package = pkgs.grok-build;
+    }
+  );
 
   statusline = pkgs.writeShellScript "claude-statusline" ''
     input="$("${pkgs.coreutils}/bin/cat")"
@@ -326,10 +350,10 @@ in
     };
   };
 
-  home.packages = with pkgs; [
+  home.packages = [
     grok-build
     lumo
-    t3code
+    pkgs.t3code
   ];
 
   home.sessionVariables = {
