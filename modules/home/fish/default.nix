@@ -22,7 +22,6 @@
       rebuildu = "pushd ~/dotfiles && git pull && rebuild && popd";
       mount-diskroot = "sudo mkdir /disk-root && sudo mount /dev/root_vg/root /disk-root";
       shell = "nix-shell --run 'fish' -p";
-      gh = "GITHUB_TOKEN=(rbw get 'GitHub CLI token') ${pkgs.gh}/bin/gh";
       nixpkgs-review = "GITHUB_TOKEN=(rbw get 'GitHub CLI token') ${pkgs.nixpkgs-review}/bin/nixpkgs-review";
       list-generations = "sudo nix-env --list-generations --profile /nix/var/nix/profiles/system";
       cl = "clear";
