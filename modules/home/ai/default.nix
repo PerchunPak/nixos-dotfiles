@@ -70,7 +70,7 @@ let
         [
           ''
             Never commit, push or reply to comments without the user's
-            permission
+            permission. Project's AGENTS.md counts as user's permission
           ''
           ''
             When committing on the default branch (e.g. main or master), commit
