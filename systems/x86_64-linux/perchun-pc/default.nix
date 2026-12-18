@@ -10,6 +10,7 @@
   ];
 
   networking.hostName = "perchun-pc";
+  networking.interfaces.enp9s0.wakeOnLan.enable = true;
 
   boot.kernelModules = [ "nct6775" ];
 
