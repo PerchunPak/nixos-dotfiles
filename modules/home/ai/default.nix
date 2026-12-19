@@ -152,27 +152,50 @@ let
     prFooters = "`Assisted-by`";
   };
 
-  # Environment for every agent harness. T3 Code spawns the wrapped binaries,
-  # so it gets these too
+  # `gh` that loads the GitHub token from rbw. Only agents get it, because
+  # other tools like lazygit call `gh` in parallel and rbw then asks for the
+  # password on every call
+  gh = (inputs.wrappers.lib.evalModule ../github-cli/gh.nix).config.wrap { inherit pkgs; };
+  ghPath = {
+    config.prefixVar = [
+      [
+        "PATH"
+        ":"
+        (lib.makeBinPath [ gh ])
+      ]
+    ];
+  };
+
+  # Environment for every agent harness and T3 Code
   agentEnv = {
     config.envDefault = {
       # Print prek output only for failed hooks
       PREK_QUIET = "1";
     };
   };
-  wrapAgent =
-    module:
+  wrapModules =
+    modules:
     (inputs.wrappers.lib.evalModule {
-      imports = [
-        module
-        agentEnv
-      ];
+      imports = modules ++ [ agentEnv ];
     }).config.wrap
       { inherit pkgs; };
+  wrapAgent =
+    module:
+    wrapModules [
+      module
+      ghPath
+    ];
 
   claude-code = wrapAgent ./claude-code.nix;
   codex = wrapAgent ./codex.nix;
-  lumo = wrapAgent ./lumo.nix;
+  lumo = wrapModules [ ./lumo.nix ];
+  t3code = wrapAgent (
+    { wlib, pkgs, ... }:
+    {
+      imports = [ wlib.modules.default ];
+      config.package = pkgs.t3code;
+    }
+  );
   grok-build = wrapAgent (
     { wlib, pkgs, ... }:
     {
@@ -353,7 +376,7 @@ in
   home.packages = [
     grok-build
     lumo
-    pkgs.t3code
+    t3code
   ];
 
   home.sessionVariables = {

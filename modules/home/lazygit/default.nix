@@ -1,11 +1,6 @@
-{ inputs, pkgs, ... }:
-let
-  wrapper = inputs.wrappers.lib.evalModule ./lazygit.nix;
-in
 {
   programs.lazygit = {
     enable = true;
-    package = wrapper.config.wrap { inherit pkgs; };
     settings = {
       customCommands = [
         {
