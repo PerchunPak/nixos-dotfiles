@@ -10,8 +10,6 @@
       ".config/larp"
       ".local/share/larp"
       ".local/share/umu"
-
-      ".local/share/ViceLauncher"
     ];
   };
 }
