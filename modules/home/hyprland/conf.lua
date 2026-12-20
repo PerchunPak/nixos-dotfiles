@@ -35,7 +35,7 @@ hl.bind("SUPER + F12", function()
 	hl.timer(function()
 		hl.dispatch(hl.dsp.dpms({ action = "off" }))
 	end, { timeout = 500, type = "oneshot" })
-end)
+end, { locked = true })
 
 -- Window actions
 hl.bind("SUPER + C", hl.dsp.window.close())
