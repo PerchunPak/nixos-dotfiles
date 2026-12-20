@@ -13,7 +13,7 @@ nix run ".#pkgs.$system.nixpkgs.ghcherry" -- \
   https://github.com/NixOS/nixpkgs/pull/585616 \
   `: # proton-lumo-code: init at 0.6.4 - #600453` \
   https://github.com/NixOS/nixpkgs/pull/600453 \
-  `: # t3code: provide browser libraries for runtime` \
-  https://github.com/NixOS/nixpkgs/pull/604362
+  `: # t3code: use nixpkgs Chromium for browser previews` \
+  https://github.com/NixOS/nixpkgs/pull/582335
 
 nix flake update nixpkgs
