@@ -145,4 +145,6 @@
       "x-scheme-handler/unknown" = "zen-beta.desktop";
     };
   };
+
+  xdg.configFile."mimeapps.list".force = true;
 }
