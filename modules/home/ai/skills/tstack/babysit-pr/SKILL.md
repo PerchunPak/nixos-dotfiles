@@ -27,10 +27,6 @@ when GraphQL is low.
 - Act only on checks and comments newer than the latest push. Verify every bot
   finding against the code before changing anything, and separate real breaks
   from CI flakes.
-- Read `.macroscope/check-run-agents/*.md` if present before replying to
-  Macroscope findings.
-- CodeRabbit is advisory: fix real bugs it catches, but never wait for it or
-  hold a merge on it.
 - Dismiss false positives or low-value asks with a written reason and resolve
   the thread (`leaving-pr-comments`).
 - Keep the PR small: prove each fix, keep a permanent test only if it clears
