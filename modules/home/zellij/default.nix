@@ -5,7 +5,7 @@
 
     settings = {
       show_startup_tips = false;
-      scroll_buffer_size = 1000000;
+      scroll_buffer_size = 50000;
       scrollback_lines_to_serialize = 0;
 
       plugins = {
