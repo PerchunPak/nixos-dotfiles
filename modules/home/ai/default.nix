@@ -204,6 +204,9 @@ let
     {
       imports = [ wlib.modules.default ];
       config.package = pkgs.antigravity-cli;
+      # Without a Secret Service, agy's fallback to the token file fails and
+      # it asks to log in again
+      config.envDefault.AGY_CLI_FORCE_FILE_TOKEN_STORAGE = "1";
     }
   );
   grok-build = wrapAgent (
