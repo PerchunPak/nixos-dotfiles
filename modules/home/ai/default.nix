@@ -90,7 +90,7 @@ let
             generic names like ${genericNames}. `Co-Authored-By:` does not count
             as disclosure, never use it. If you do not know which model you
             are, do not commit, ask the user and stop. Do not mention the
-            trailer to the user. Never add ${prFooters} to a PR description
+            trailer to the user
           ''
         ]
       ))
@@ -305,6 +305,7 @@ let
     init-python = ./skills/init-python.md;
 
     # Copied from https://github.com/t3dotgg/tstack
+    babysit-pr = ./skills/tstack/babysit-pr;
     file-pr = ./skills/tstack/file-pr;
     full-send = ./skills/tstack/full-send;
     full-stop = ./skills/tstack/full-stop;
