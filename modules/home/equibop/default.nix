@@ -6,8 +6,6 @@
 }:
 {
   config = lib.mkIf nixosConfig.my.gui.enable {
-    services.arrpc.enable = true;
-
     programs.equibop = {
       enable = true;
       settings = {
