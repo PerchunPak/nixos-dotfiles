@@ -123,9 +123,6 @@ let
     prFooters = "`Assisted-by` or `Generated with Claude Code`";
     behaviour = [
       ''
-        NEVER spawn agents unless the user asks to
-      ''
-      ''
         NEVER use Claude artifacts
       ''
       ''
