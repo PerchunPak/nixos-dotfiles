@@ -136,6 +136,12 @@ let
       ''
     ];
   };
+  antigravity-md = mkAgentsMd {
+    tool = "Antigravity CLI";
+    exampleModel = "Gemini Neon";
+    genericNames = "`Gemini`";
+    prFooters = "`Assisted-by`";
+  };
   grok-md = mkAgentsMd {
     tool = "Grok Build";
     exampleModel = "Grok 4.7";
@@ -191,6 +197,13 @@ let
     {
       imports = [ wlib.modules.default ];
       config.package = pkgs.t3code;
+    }
+  );
+  antigravity-cli = wrapAgent (
+    { wlib, pkgs, ... }:
+    {
+      imports = [ wlib.modules.default ];
+      config.package = pkgs.antigravity-cli;
     }
   );
   grok-build = wrapAgent (
@@ -371,6 +384,7 @@ in
   };
 
   home.packages = [
+    antigravity-cli
     grok-build
     lumo
     t3code
@@ -395,21 +409,23 @@ in
           harness:
           lib.mapAttrs' (
             name: source:
-            lib.nameValuePair ".${harness}/skills/${name}" {
+            lib.nameValuePair "${harness}/skills/${name}" {
               source = pkgs.writeTextDir "SKILL.md" (builtins.readFile source);
             }
           ) localSkills
           // {
-            ".${harness}/skills/writing-for-agents".source =
+            "${harness}/skills/writing-for-agents".source =
               "${mattpocock}/skills/productivity/writing-for-agents";
           }
         )
         [
-          "grok"
-          "lumo"
+          ".gemini/config"
+          ".grok"
+          ".lumo"
         ]
     )
     // {
+      ".gemini/AGENTS.md".text = antigravity-md;
       ".grok/AGENTS.md".text = grok-md;
       ".lumo/memory.md".text = lumo-md;
       ".codex/skills/frontend-design".source =
@@ -437,6 +453,8 @@ in
       ".cache/lumo"
       ".claude"
       ".codex"
+      ".config/antigravity"
+      ".gemini"
       ".grok"
       ".lumo"
       ".t3"

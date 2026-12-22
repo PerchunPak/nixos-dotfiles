@@ -11,9 +11,11 @@ nix run ".#pkgs.$system.nixpkgs.ghcherry" -- \
   --first-hard-reset-to "NixOS/nixpkgs/$nixpkgs_rev" \
   `: # variety: 0.9.0-b1 -> 0.9.2` \
   https://github.com/NixOS/nixpkgs/pull/585616 \
-  `: # proton-lumo-code: init at 0.6.4 - #600453` \
+  `: # proton-lumo-code: init at 0.6.4` \
   https://github.com/NixOS/nixpkgs/pull/600453 \
   `: # t3code: use nixpkgs Chromium for browser previews` \
-  https://github.com/NixOS/nixpkgs/pull/582335
+  https://github.com/NixOS/nixpkgs/pull/582335 \
+  `: # antigravity-cli: 1.5.29 -> 1.6.2` \
+  https://github.com/NixOS/nixpkgs/pull/605426
 
 nix flake update nixpkgs

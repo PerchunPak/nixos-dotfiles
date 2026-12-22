@@ -107,6 +107,7 @@
           pkg:
           builtins.elem (lib.getName pkg) [
             "7zz"
+            "antigravity-cli"
             "claude-code"
             "grok-build"
             "proton-lumo-code"
