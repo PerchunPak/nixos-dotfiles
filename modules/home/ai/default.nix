@@ -303,6 +303,12 @@ let
   localSkills = {
     init-frontend = ./skills/init-frontend.md;
     init-python = ./skills/init-python.md;
+
+    # Copied from https://github.com/t3dotgg/tstack
+    file-pr = ./skills/tstack/file-pr;
+    full-send = ./skills/tstack/full-send;
+    full-stop = ./skills/tstack/full-stop;
+    leaving-pr-comments = ./skills/tstack/leaving-pr-comments;
   };
 
   resetAiConfigs = pkgs.writeShellApplication {
@@ -415,7 +421,11 @@ in
           lib.mapAttrs' (
             name: source:
             lib.nameValuePair "${harness}/skills/${name}" {
-              source = pkgs.writeTextDir "SKILL.md" (builtins.readFile source);
+              source =
+                if lib.pathIsDirectory source then
+                  source
+                else
+                  pkgs.writeTextDir "SKILL.md" (builtins.readFile source);
             }
           ) localSkills
           // {
