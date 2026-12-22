@@ -17,7 +17,11 @@
   # Eternico webcam
   services.udev.extraRules = ''
     ACTION=="add", SUBSYSTEM=="video4linux", ATTR{index}=="0", ATTRS{idVendor}=="32e6", ATTRS{idProduct}=="d412", \
-      RUN+="${pkgs.v4l-utils}/bin/v4l2-ctl -d $devnode -c white_balance_automatic=0 -c white_balance_temperature=2800 -c brightness=7 -c contrast=33 -c saturation=29 -c hue=0 -c gamma=165"
+      RUN+="${pkgs.v4l-utils}/bin/v4l2-ctl -d $devnode -c white_balance_automatic=0 -c auto_exposure=1 -c white_balance_temperature=2800 -c brightness=10 -c contrast=32 -c saturation=30 -c hue=-20 -c gamma=131 -c sharpness=15 -c exposure_time_absolute=1000"
+  '';
+  # The webcam returns to automatic white balance after suspend, so rerun the rule above
+  powerManagement.resumeCommands = ''
+    udevadm trigger --action=add --subsystem-match=video4linux || true
   '';
 
   my = {
