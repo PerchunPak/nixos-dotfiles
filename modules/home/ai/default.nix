@@ -207,6 +207,7 @@ let
       # Without a Secret Service, agy's fallback to the token file fails and
       # it asks to log in again
       config.envDefault.AGY_CLI_FORCE_FILE_TOKEN_STORAGE = "1";
+      config.flags."--dangerously-skip-permissions" = true;
     }
   );
   grok-build = wrapAgent (
