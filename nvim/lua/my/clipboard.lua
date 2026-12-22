@@ -1,3 +1,9 @@
+-- WAYLAND_DISPLAY is unset over SSH, where only OSC 52 works
+if require 'nix-info'(false, 'settings', 'wl-copy') and vim.env.WAYLAND_DISPLAY then
+  vim.g.clipboard = 'wl-copy'
+  return
+end
+
 -- https://mixtureofinsights.com/blog/nvim-yank-osc52/
 
 -- Shim to read back Neovim's own register

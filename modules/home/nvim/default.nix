@@ -1,15 +1,17 @@
 {
   inputs,
   lib,
+  nixosConfig,
   pkgs,
   ...
 }:
 let
   module = lib.modules.importApply ../../../nvim inputs;
   wrapper = inputs.wrappers.lib.evalModule module;
-  nvim = wrapper.config.wrap { inherit pkgs; };
+  settings.wl-copy = nixosConfig.my.gui.enable;
+  nvim = wrapper.config.wrap { inherit pkgs settings; };
   testNvim = wrapper.config.wrap {
-    inherit pkgs;
+    inherit pkgs settings;
     isTest = true;
   };
 in
