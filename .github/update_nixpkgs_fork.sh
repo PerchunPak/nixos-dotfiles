@@ -15,6 +15,8 @@ nix run ".#pkgs.$system.nixpkgs.ghcherry" -- \
   https://github.com/NixOS/nixpkgs/pull/600453 \
   `: # t3code: use nixpkgs Chromium for browser previews` \
   https://github.com/NixOS/nixpkgs/pull/582335 \
+  `: # t3code: 0.1.8 -> 0.1.17` \
+  https://github.com/NixOS/nixpkgs/pull/589125 \
   `: # antigravity-cli: 1.5.29 -> 1.6.2` \
   https://github.com/NixOS/nixpkgs/pull/605426
 

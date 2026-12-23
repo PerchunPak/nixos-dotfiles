@@ -107,7 +107,6 @@
           pkg:
           builtins.elem (lib.getName pkg) [
             "7zz"
-            "antigravity-acp"
             "antigravity-cli"
             "claude-code"
             "grok-build"

@@ -399,7 +399,6 @@ in
     grok-build
     lumo
     t3code
-    pkgs.antigravity-acp
   ];
 
   home.sessionVariables = {
