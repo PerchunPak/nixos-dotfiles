@@ -20,5 +20,9 @@ in
     home.packages = with pkgs; [ prismlauncher ];
     my.persistence.directories = [ ".local/share/PrismLauncher" ];
     programs.java.enable = true;
+
+    xdg.mimeApps.defaultApplications = {
+      "application/x-modrinth-modpack+zip" = "org.prismlauncher.PrismLauncher.desktop";
+    };
   };
 }
