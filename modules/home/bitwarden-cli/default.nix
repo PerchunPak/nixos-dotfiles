@@ -6,6 +6,7 @@
       base_url = "https://bw.perchun.it";
       email = "bw@perchun.it";
       pinentry = pkgs.pinentry-rofi;
+      lock_timeout = 3 * 60 * 60;
     };
   };
 
