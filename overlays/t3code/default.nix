@@ -26,7 +26,18 @@ in
   t3code = prev.t3code.override {
     t3code-unwrapped = prev.t3code.unwrapped.overrideAttrs (
       old:
-      lib.optionalAttrs final.stdenv.hostPlatform.isLinux {
+      {
+        # Without these public values the build disables T3 Connect
+        preBuild =
+          assert lib.assertMsg (
+            !lib.hasInfix "cp .env.example .env" (old.preBuild + (old.postPatch or ""))
+          ) "nixpkgs already enables T3 Connect, remove preBuild from the t3code overlay";
+          old.preBuild
+          + ''
+            cp .env.example .env
+          '';
+      }
+      // lib.optionalAttrs final.stdenv.hostPlatform.isLinux {
         installPhase =
           builtins.replaceStrings
             [ "--add-flags" ]
