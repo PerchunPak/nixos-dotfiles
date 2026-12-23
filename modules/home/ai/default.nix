@@ -141,6 +141,12 @@ let
     exampleModel = "Gemini Neon";
     genericNames = "`Gemini`";
     prFooters = "`Assisted-by`";
+    behaviour = [
+      ''
+        Before major tool-call groups, provide one concise progress update.
+        Between major phases, report what was completed and what comes next
+      ''
+    ];
   };
   grok-md = mkAgentsMd {
     tool = "Grok Build";
