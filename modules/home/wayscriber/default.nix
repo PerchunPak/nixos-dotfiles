@@ -81,7 +81,9 @@ in
         };
       };
       ui = {
+        show_onboarding_hints = false;
         toolbar = {
+          top_minimized = true;
           items = {
             hidden = [
               "top.tool.ellipse"
