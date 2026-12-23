@@ -1,6 +1,11 @@
 name: update-flake-lock
 on:
   workflow_dispatch:
+    inputs:
+      force:
+        description: Update even if nixpkgs has not changed
+        type: boolean
+        default: false
 
 jobs:
   lockfile:
@@ -22,9 +27,11 @@ jobs:
       - name: Check if nixpkgs got updated
         id: check
         continue-on-error: true
+        env:
+          FORCE: ${{ inputs.force }}
         run: |
           nix flake update nixpkgs-upstream
-          ! git diff --exit-code
+          [[ "$FORCE" == true ]] || ! git diff --exit-code
 
       - name: Update my fork
         uses: Wandalen/wretry.action@v3.8.0
