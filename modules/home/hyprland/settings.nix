@@ -62,8 +62,13 @@ in
     extraConfig = "require('./hyprland-conf')";
   };
 
-  # env variables should be specified here
   xdg.configFile = {
+    "hypr/xdph.conf".text = ''
+      screencopy {
+        cursor_mode = 2
+      }
+    '';
+
     "hypr/hyprland-conf.lua".source = pkgs.replaceVars ./conf.lua {
       inherit
         wlogout-script
@@ -76,6 +81,7 @@ in
       econom_internet_traffic = nixosConfig.my.economInternetTraffic;
     };
 
+    # env variables should be specified here
     "uwsm/env".text = ''
       export XDG_SESSION_TYPE=wayland
     '';
