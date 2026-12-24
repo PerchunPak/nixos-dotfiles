@@ -152,7 +152,7 @@ end
 -- Refer to https://wiki.hypr.land/Configuring/Basics/Variables/
 hl.config({
 	binds = {
-		scroll_event_delay = 20,
+		scroll_event_delay = 0,
 	},
 
 	general = {
