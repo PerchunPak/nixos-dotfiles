@@ -58,17 +58,14 @@ in
     settings = lib.mkIf (cfg.monitors != null) {
       monitor = cfg.monitors;
     };
+    xdph.settings = {
+      screencopy.cursor_mode = 2;
+    };
 
     extraConfig = "require('./hyprland-conf')";
   };
 
   xdg.configFile = {
-    "hypr/xdph.conf".text = ''
-      screencopy {
-        cursor_mode = 2
-      }
-    '';
-
     "hypr/hyprland-conf.lua".source = pkgs.replaceVars ./conf.lua {
       inherit
         wlogout-script
