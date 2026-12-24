@@ -400,11 +400,11 @@
     "storage": {
       "flake": false,
       "locked": {
-        "lastModified": 1779812323,
-        "narHash": "sha256-u9yUkXpKn6STLwAArEoo+nOzjp5KPbfI6uT1K0ZTLKk=",
+        "lastModified": 1798127825,
+        "narHash": "sha256-AtO+ErgWvSxtgx4EwBGd3Ju83lnJUPKS6JxCoNBRvqc=",
         "owner": "PerchunPak",
         "repo": "storage",
-        "rev": "cac9f169cf5fb38552c9a934eefee9b39e4b653f",
+        "rev": "b48e841ad5e61cf4a4ce6644d07df0eb6c91368f",
         "type": "github"
       },
       "original": {

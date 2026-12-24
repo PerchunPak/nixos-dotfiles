@@ -318,6 +318,11 @@ let
     leaving-pr-comments = ./skills/tstack/leaving-pr-comments;
   };
 
+  okaneSkill = pkgs.runCommandLocal "okane-skill" { } ''
+    install -Dm644 ${./skills/okane.md} $out/SKILL.md
+    install -Dm644 ${inputs.storage}/okane/okane.mjs $out/scripts/okane.mjs
+  '';
+
   resetAiConfigs = pkgs.writeShellApplication {
     name = "reset-ai-configs";
     text = ''
@@ -373,6 +378,7 @@ in
     };
     context = codex-md;
     skills = localSkills // {
+      okane = "${okaneSkill}";
       writing-for-agents = "${mattpocock}/skills/productivity/writing-for-agents";
     };
   };
@@ -396,6 +402,7 @@ in
       spinnerTipsEnabled = false;
     };
     skills = localSkills // {
+      okane = "${okaneSkill}";
       writing-for-agents = "${mattpocock}/skills/productivity/writing-for-agents";
     };
   };
@@ -475,6 +482,7 @@ in
       ".claude"
       ".codex"
       ".config/antigravity"
+      ".config/okane"
       ".gemini"
       ".grok"
       ".lumo"
