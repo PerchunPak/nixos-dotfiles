@@ -350,6 +350,7 @@ let
 in
 {
   imports = [
+    ./actual-budget-mcp.nix
     ./claude-usage.nix
   ];
 
