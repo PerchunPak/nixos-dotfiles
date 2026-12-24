@@ -94,6 +94,21 @@ hl.bind("ALT + SUPER + E", hl.dsp.workspace.move({ monitor = "-1" }))
 hl.bind("SUPER + mouse:272", hl.dsp.window.drag(), { mouse = true })
 hl.bind("SUPER + mouse:273", hl.dsp.window.resize(), { mouse = true })
 
+-- Screen zoom
+local function set_zoom(zoom)
+	hl.config({ cursor = { zoom_factor = math.max(1, math.min(10, zoom)) } })
+end
+
+hl.bind("SUPER + mouse_up", function()
+	set_zoom(hl.get_config("cursor:zoom_factor") * 1.1)
+end)
+hl.bind("SUPER + mouse_down", function()
+	set_zoom(hl.get_config("cursor:zoom_factor") * 0.75)
+end)
+hl.bind("SUPER + 0", function()
+	set_zoom(1)
+end)
+
 -- Screenshot
 hl.bind("PRINT", hl.dsp.exec_cmd("screenshot.sh"))
 hl.bind("SHIFT + PRINT", hl.dsp.exec_cmd("uwsm app -- screenshot-edit.sh"))
@@ -136,6 +151,10 @@ end
 
 -- Refer to https://wiki.hypr.land/Configuring/Basics/Variables/
 hl.config({
+	binds = {
+		scroll_event_delay = 20,
+	},
+
 	general = {
 		gaps_in = 5,
 		gaps_out = 10,
@@ -167,6 +186,13 @@ hl.curve("easeOutExpo", {
 		{ 0.16, 1 },
 		{ 0.3, 1 },
 	},
+})
+
+hl.animation({
+	leaf = "zoomFactor",
+	enabled = true,
+	speed = 1.5,
+	bezier = "easeOutExpo",
 })
 
 hl.animation({
