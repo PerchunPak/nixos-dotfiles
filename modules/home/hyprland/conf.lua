@@ -174,7 +174,7 @@ hl.animation({
 	enabled = true,
 	speed = 2,
 	bezier = "easeOutExpo",
-	style = "slide",
+	style = "slidefadevert 20%",
 })
 
 -- See https://wiki.hypr.land/Configuring/Layouts/Dwindle-Layout/ for more
