@@ -94,6 +94,10 @@ hl.bind("ALT + SUPER + E", hl.dsp.workspace.move({ monitor = "-1" }))
 hl.bind("SUPER + mouse:272", hl.dsp.window.drag(), { mouse = true })
 hl.bind("SUPER + mouse:273", hl.dsp.window.resize(), { mouse = true })
 
+-- Discord mute/deafen with mainMod + back/forward side mouse buttons
+hl.bind("SUPER + mouse:275", hl.dsp.exec_cmd("equibop --toggle-deafen"))
+hl.bind("SUPER + mouse:276", hl.dsp.exec_cmd("equibop --toggle-mic"))
+
 -- Screen zoom
 local function set_zoom(zoom)
 	hl.config({ cursor = { zoom_factor = math.max(1, math.min(10, zoom)) } })
