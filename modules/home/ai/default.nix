@@ -33,6 +33,9 @@ let
           ''
             If the user asks for an HTML report, always use a dark color scheme
           ''
+          ''
+            If the prompt is in russian, always answer in Ukrainian
+          ''
         ]
       ))
       (section "Shell" [
