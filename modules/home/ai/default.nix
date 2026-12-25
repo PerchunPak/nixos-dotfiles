@@ -123,9 +123,6 @@ let
     prFooters = "`Assisted-by` or `Generated with Claude Code`";
     behaviour = [
       ''
-        NEVER use Claude artifacts
-      ''
-      ''
         Before major tool-call groups, provide one concise progress update.
         Between major phases, report what was completed and what comes next
       ''
@@ -401,6 +398,10 @@ in
       awaySummaryEnabled = false;
       spinnerTipsEnabled = false;
       cleanupPeriodDays = 365;
+      permissions.deny = [
+        "Artifact"
+        "mcp__claude-artifacts"
+      ];
     };
     skills = localSkills // {
       okane = "${okaneSkill}";
