@@ -55,6 +55,10 @@ let
           ```
         ''
         ''
+          If several packages have the command, `,` picks one and lists them all.
+          To choose the package yourself, run `nix shell nixpkgs#foo -c <command>`
+        ''
+        ''
           Prefer ripgrep and `fd` over `grep` and `find`
         ''
       ])
@@ -172,11 +176,18 @@ let
     ];
   };
 
+  commaPicker = pkgs.writeShellApplication {
+    name = "comma-picker";
+    text = builtins.readFile ./scripts/comma-picker.sh;
+  };
+
   # Environment for every agent harness and T3 Code
   agentEnv = {
     config.envDefault = {
       # Print prek output only for failed hooks
       PREK_QUIET = "1";
+      # The default picker of comma waits for a key press
+      COMMA_PICKER = lib.getExe commaPicker;
     };
   };
   wrapModules =
