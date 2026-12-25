@@ -9,6 +9,7 @@
 
   services = {
     atd.enable = true;
+    journald.settings.Journal.SystemMaxUse = "10G";
   };
 
   systemd = {
