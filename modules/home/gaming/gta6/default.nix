@@ -6,10 +6,11 @@
 {
   config = lib.mkIf config.my.gaming.enable {
     my.persistence.directories = [
-      ".cache/larp"
-      ".config/larp"
-      ".local/share/larp"
+      ".cache/PengVIn"
+      ".config/PengVIn"
+      ".local/share/PengVIn"
       ".local/share/umu"
+      ".local/state/PengVIn"
     ];
   };
 }
