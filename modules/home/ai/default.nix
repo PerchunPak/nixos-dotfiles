@@ -400,6 +400,7 @@ in
       disableClaudeAiConnectors = true;
       awaySummaryEnabled = false;
       spinnerTipsEnabled = false;
+      cleanupPeriodDays = 365;
     };
     skills = localSkills // {
       okane = "${okaneSkill}";
