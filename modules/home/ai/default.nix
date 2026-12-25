@@ -12,7 +12,6 @@ let
       tool,
       exampleModel,
       genericNames,
-      prFooters,
       behaviour ? [ ],
       git ? [ ],
     }:
@@ -106,7 +105,6 @@ let
     tool = "Codex";
     exampleModel = "GPT-6.1 Sol";
     genericNames = "`GPT` or `GPT-6`";
-    prFooters = "`Assisted-by`";
     behaviour = [
       ''
         The project's AGENTS.md is already in context at session start. Do not
@@ -124,7 +122,6 @@ let
     tool = "Claude Code";
     exampleModel = "Claude Opus 5.5";
     genericNames = "`Claude` or `Claude Opus`";
-    prFooters = "`Assisted-by` or `Generated with Claude Code`";
     behaviour = [
       ''
         Before major tool-call groups, provide one concise progress update.
@@ -141,7 +138,6 @@ let
     tool = "Antigravity CLI";
     exampleModel = "Gemini Neon";
     genericNames = "`Gemini`";
-    prFooters = "`Assisted-by`";
     behaviour = [
       ''
         Before major tool-call groups, provide one concise progress update.
@@ -153,13 +149,11 @@ let
     tool = "Grok Build";
     exampleModel = "Grok 4.7";
     genericNames = "`Grok`";
-    prFooters = "`Assisted-by`";
   };
   lumo-md = mkAgentsMd {
     tool = "Lumo Code";
     exampleModel = "Lumo Max";
     genericNames = "`Lumo`";
-    prFooters = "`Assisted-by`";
   };
 
   # `gh` that loads the GitHub token from rbw. Only agents get it, because
