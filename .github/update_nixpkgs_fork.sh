@@ -12,6 +12,8 @@ nix run ".#pkgs.$system.nixpkgs.ghcherry" -- \
   `: # proton-lumo-code: init at 0.6.4` \
   https://github.com/NixOS/nixpkgs/pull/600453 \
   `: # t3code: 0.1.17 -> 0.1.18` \
-  https://github.com/NixOS/nixpkgs/pull/607480
+  https://github.com/NixOS/nixpkgs/pull/607480 \
+  `: # poetry: relax findpython dependency` \
+  https://github.com/NixOS/nixpkgs/pull/607300
 
 nix flake update nixpkgs
