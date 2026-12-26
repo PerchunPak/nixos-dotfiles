@@ -16,6 +16,7 @@ linkFarmFromDrvs "long-builds-to-cache" (
     openrgb
     trippy
     wayle
+    wayscriber
     zellij-unwrapped
     zellijPlugins.vim-zellij-navigator
   ])
