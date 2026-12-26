@@ -109,6 +109,7 @@
             "7zz"
             "antigravity-cli"
             "claude-code"
+            "epic-games-launcher"
             "grok-build"
             "proton-lumo-code"
             "steam"

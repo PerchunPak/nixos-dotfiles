@@ -357,6 +357,7 @@
       "x-scheme-handler/steam" = "steam.desktop";
       "x-scheme-handler/steamlink" = "steam.desktop";
       "x-scheme-handler/heroic" = "com.heroicgameslauncher.hgl.desktop";
+      "x-scheme-handler/com.epicgames.launcher" = "epic-games-launcher.desktop";
       "x-scheme-handler/t3code" = "t3code.desktop";
       "x-scheme-handler/codex" = "codex-desktop.desktop";
       "x-scheme-handler/codex-browser-sidebar" = "codex-desktop.desktop";

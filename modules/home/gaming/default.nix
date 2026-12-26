@@ -24,12 +24,15 @@ in
   config = lib.mkIf cfg.enable {
     my.persistence.directories = [
       ".config/heroic"
+      ".local/share/com.epicgames.eglv2"
       ".local/share/Larian Studios"
+      "Games"
     ];
 
     home.packages =
       with pkgs;
       [
+        epic-games-launcher
         heroic
         protonplus
         wineWow64Packages.waylandFull
