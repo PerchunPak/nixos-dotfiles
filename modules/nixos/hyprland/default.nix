@@ -83,6 +83,16 @@
 
     services.displayManager.defaultSession = "hyprland-uwsm";
 
+    # hypridle lets the suspend continue as soon as hyprlock locks the session.
+    # A sleep in its before_sleep_cmd would not delay that, so do it here.
+    systemd.services.delay-suspend-after-lock = {
+      description = "Delay suspend after locking the screen";
+      wantedBy = [ "sleep.target" ];
+      before = [ "sleep.target" ];
+      serviceConfig.Type = "oneshot";
+      script = "sleep 0.5";
+    };
+
     # uwsm hardcodes TimeoutStopSec=10, follow the global default instead
     systemd.user.services."wayland-wm@".serviceConfig.TimeoutStopSec =
       config.systemd.settings.Manager.DefaultTimeoutStopSec;
