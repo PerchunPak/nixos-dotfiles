@@ -35,7 +35,9 @@ let
         '); do
           args+=(-d "$i" -m off)
         done
-        [ ''${#args[@]} -gt 0 ] && orgb "''${args[@]}"
+        [ ''${#args[@]} -gt 0 ] || exit 1
+        orgb "''${args[@]}" || exit
+        sleep 0.5
         ;;
       on)
         orgb -p ${profileName}
@@ -95,7 +97,7 @@ in
     environment.etc."systemd/system-sleep/openrgb".source =
       pkgs.writeShellScript "openrgb-sleep-hook" ''
         case "$1" in
-          pre) ${power} off && ${lib.getExe' pkgs.coreutils "sleep"} 0.1 ;;
+          pre) exec ${power} off ;;
           post) exec ${power} on ;;
         esac
       '';
