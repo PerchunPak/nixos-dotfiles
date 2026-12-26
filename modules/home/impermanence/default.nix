@@ -28,6 +28,11 @@
         "dev"
         "dotfiles"
         "persistent"
+
+        {
+          directory = ".local/share/keyrings";
+          mode = "0700";
+        }
       ];
     };
   };

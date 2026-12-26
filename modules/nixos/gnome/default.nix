@@ -13,6 +13,9 @@
   programs.dconf.enable = true;
 
   services.gnome.at-spi2-core.enable = true;
+  services.gnome.gnome-keyring.enable = config.my.gui.enable;
+  # Enabled by gnome-keyring by default
+  services.gnome.gcr-ssh-agent.enable = false;
 
   environment.systemPackages =
     with pkgs;
