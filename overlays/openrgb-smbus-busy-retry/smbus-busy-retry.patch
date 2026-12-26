@@ -1,0 +1,35 @@
+--- a/i2c_smbus/Linux/i2c_smbus_linux.cpp	2026-12-26 23:53:05.944375713 +0100
++++ b/i2c_smbus/Linux/i2c_smbus_linux.cpp	2026-12-26 23:53:05.955058470 +0100
+@@ -12,7 +12,10 @@
+ #include <linux/i2c-dev.h>
+ #include <linux/i2c.h>
+ #include <sys/ioctl.h>
++#include <cerrno>
++#include <chrono>
+ #include <cstring>
++#include <thread>
+ #include "LogManager.h"
+ #include "i2c_smbus.h"
+ #include "i2c_smbus_linux.h"
+@@ -30,7 +33,20 @@
+     args.size = size;
+     args.data = data;
+ 
+-    return ioctl(handle, I2C_SMBUS, &args);
++    /*-----------------------------------------------------*\
++    | EBUSY means the host was busy and the transfer never  |
++    | started, so repeating it is safe, even for writes.    |
++    | An address without a device returns ENXIO instead.    |
++    \*-----------------------------------------------------*/
++    s32 ret_val = ioctl(handle, I2C_SMBUS, &args);
++
++    for(int retry = 0; ret_val < 0 && errno == EBUSY && retry < 20; retry++)
++    {
++        std::this_thread::sleep_for(std::chrono::milliseconds(1));
++        ret_val = ioctl(handle, I2C_SMBUS, &args);
++    }
++
++    return ret_val;
+ }
+ 
+ s32 i2c_smbus_linux::i2c_xfer(u8 addr, char read_write, int* size, u8* data)
