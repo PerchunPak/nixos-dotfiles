@@ -320,7 +320,7 @@ let
     file-pr = ./skills/tstack/file-pr;
     full-send = ./skills/tstack/full-send;
     full-stop = ./skills/tstack/full-stop;
-    leaving-pr-comments = ./skills/tstack/leaving-pr-comments;
+    leaving-comments = ./skills/tstack/leaving-comments;
   };
 
   okaneSkill = pkgs.runCommandLocal "okane-skill" { } ''

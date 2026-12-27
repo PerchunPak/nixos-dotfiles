@@ -29,7 +29,7 @@ when GraphQL is low.
   finding against the code before changing anything, and separate real breaks
   from CI flakes.
 - Dismiss false positives or low-value asks with a written reason and resolve
-  the thread (`leaving-pr-comments`).
+  the thread (`leaving-comments`).
 - Keep the PR small: prove each fix, keep a permanent test only if it clears
   the repo's testing bar, and prefer deleting or narrowing code. If review
   fixes start growing the PR meaningfully, stop immediately and check with the
