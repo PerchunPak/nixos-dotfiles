@@ -24,33 +24,32 @@ Only assume this autonomy when the user explicitly says "full send".
 2. **Prove it:** Verify every change directly (repro before/after, repo checks,
    or running the app for UI/runtime work). Delete temporary repro tests unless
    they clear the repo's testing bar.
-3. **Open the PR:** Rebase onto the latest default branch and open a real PR
-   (not a draft) with a short problem/fix summary, a Verification note
-   (`Tests kept: none` is fine), and your model/harness blurb. Attach
-   screenshots when they help and you have a way to upload them.
+3. **Open the PR:** Rebase onto the latest default branch and open a PR with
+   a short problem/fix summary and the `Assisted-by` tag. Attach screenshots
+   when you have changed frontend or they help (if you have a way to upload
+   them).
 4. **Babysit to green:** Once the PR is filed, use `babysit-pr`
    (`watch_pull_request` in T3 Code) to stay active through CI and review bots.
    Prove any fixes before pushing.
 5. **Merge:** When the merge gate passes, merge via the repo's normal method
    (never `--admin`). If a merge queue or auto-merge is used, wait until GitHub
    shows the PR as merged.
-6. **Report:** Share the PR link, merge commit, proof, and decisions made.
+6. **Report:** Share the PR link and decisions made.
 
 ## Merge gate
 
 All true on the latest commit:
 
-- Proof covers every change in the diff.
-- Required checks are green and review bots finished (each finding fixed or
-  dismissed with a reason; ignore bot "needs human review" stamps if confident).
+- Required checks are green and review bots (if any) finished (each finding
+  fixed or dismissed with a reason; ignore bot "needs human review" stamps if
+  confident).
 - No human review still requests changes.
 - Branch is up to date with the default branch and mergeable (`BEHIND` or
   `DIRTY` means rebase and re-verify).
 
 ## Asking the user
 
-If blocked (cannot prove the change, merge gate cannot pass, ambiguous goal,
-obsolete PR, or out-of-scope action like prod/data deletion), stop watching the
-PR and use the harness question tool with the PR link, blocker, and options
+If blocked (cannot prove, ambiguous goal, obsolete PR, or
+out-of-scope action), stop watching and ask the user with the question tool
 (recommendation first). Decide everything else yourself and list those calls in
 the final report.

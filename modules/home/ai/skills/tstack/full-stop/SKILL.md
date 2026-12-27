@@ -24,13 +24,14 @@ merge it.
 2. **Prove it:** Verify every change directly (repro before/after, repo checks,
    or running the app for UI/runtime work). Delete temporary repro tests unless
    they clear the repo's testing bar.
-3. **Open the PR:** Rebase onto the latest default branch and open a real PR
-   (not a draft) with a short problem/fix summary, a Verification note
-   (`Tests kept: none` is fine), and your model/harness blurb. Attach
+3. **Open the PR:** Rebase onto the latest default branch and open a PR with
+   a short problem/fix summary and the `Assisted-by` tag. Attach screenshots
+   when you have changed frontend or they help (if you have a way to upload
+   them).
    screenshots when they help and you have a way to upload them.
-4. **Babysit to ready:** Once the PR is filed, use `babysit-pr`
-   (`watch_pull_request` in T3 Code) to monitor CI and review bots. Prove any
-   fixes before pushing.
+4. **Babysit to green:** Once the PR is filed, use `babysit-pr`
+   (`watch_pull_request` in T3 Code) to stay active through CI and review bots.
+   Prove any fixes before pushing.
 5. **Stop at the gate:** Confirm on live GitHub that the PR is open, up to date
    with the base branch, mergeable, not draft/`WIP:`, auto-merge is off,
    required checks are green, and review bots/human requests are resolved. Stop
@@ -38,8 +39,8 @@ merge it.
 
 ## Handoff and blockers
 
-Report: PR link, head SHA, readiness state (ready / waiting on human approval /
-blocked), proof, review outcome, risks, and explicit confirmation that the PR
-is open, unmerged, and whether it is draft/WIP. If blocked (cannot prove,
-ambiguous goal, obsolete PR, or out-of-scope action), stop watching and ask the
-user with the question tool (recommendation first).
+Report: PR link, readiness state (ready / waiting on human approval / blocked),
+risks. If blocked (cannot prove, ambiguous goal, obsolete PR, or out-of-scope
+action), stop watching and ask the user with the question tool (recommendation
+first). Decide everything else yourself and list those calls in the final
+report.

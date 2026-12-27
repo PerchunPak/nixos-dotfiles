@@ -1,0 +1,4 @@
+interface:
+  display_name: "Leaving Comments"
+  short_description: "Format agent-authored GitHub comments"
+  default_prompt: "Use $leaving-comments when posting this comment on my behalf."

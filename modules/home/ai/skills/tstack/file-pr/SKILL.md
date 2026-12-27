@@ -33,19 +33,16 @@ GOOD
 
 > ✅ My "new worktree" default was ignored when starting new threads on existing worktrees. Super unintuitive. Now your preferences always apply.
 
-Include a brief Verification section stating how you proved the change (repro
-command output, temporary test run before cleanup, scenario run, or
-before/after captures). When no permanent test cleared the repo's bar, write
-`Tests kept: none` and show the proof instead.
+End the description with the `Assisted-by` tag from your AGENTS.md. Include
+subagent models that wrote part of the change, but only if it is a different
+model than the one who wrote the code. Example:
 
-End the description with the model name and harness that made the changes, for
-example `Created with <model> in <harness>.` Include subagent models that wrote
-part of the change. Use the human-readable model name reported by the harness,
-runtime info, or model catalog rather than a raw slug. Treat models reported by
-the harness as public by default; do not omit or replace a known model name
-because it is newer than your training cutoff or unfamiliar. Use the harness
-name alone only when the harness does not expose a model identity, and never
-substitute another model's name.
+```
+Assisted-by: Claude Code <Claude Fable 5.2>
+Assisted-by: Claude Code <Claude Opus 5.6> (subagent)
+Reviewed-by: Claude Code <Claude Opus 5.6>
+Reviewed-by: Codex <GPT-6.3 Astra>
+```
 
 Before submission, check the title, description, quotes, and attachments for
 secrets and private details.

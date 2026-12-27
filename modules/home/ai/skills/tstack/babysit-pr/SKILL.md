@@ -24,7 +24,8 @@ when GraphQL is low.
 
 ## Reviews and CI
 
-- Act only on checks and comments newer than the latest push. Verify every bot
+- Do not always expect bot reviews, they may not be set up in the repository.
+- Act only on checks and comments newer than the latest push. Verify every
   finding against the code before changing anything, and separate real breaks
   from CI flakes.
 - Dismiss false positives or low-value asks with a written reason and resolve
@@ -37,8 +38,9 @@ when GraphQL is low.
 ## Base branch and merge
 
 - Run `git fetch` and check `main` before calling the PR ready or merging
-  (`watch_pull_request` alerts on conflicts, not `BEHIND`). Rebase if `BEHIND`,
-  `DIRTY`, or if new base commits touch this PR's files.
+  (`watch_pull_request` alerts on conflicts, not `BEHIND`). Rebase if `DIRTY`.
+  Don't rebase if `BEHIND` and commits on the main branch are not related to
+  your code.
 - If another PR makes this one obsolete, unwatch, report it, and ask before
   closing unless closure was authorized.
 - Merge only if explicitly requested; otherwise unwatch and report that the PR
