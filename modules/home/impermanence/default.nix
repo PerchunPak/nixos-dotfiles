@@ -34,6 +34,10 @@
           mode = "0700";
         }
       ];
+
+      files = [
+        ".config/telelens/encryption-key"
+      ];
     };
   };
 }
