@@ -29,10 +29,13 @@ merge it.
    when you have changed frontend or they help (if you have a way to upload
    them).
    screenshots when they help and you have a way to upload them.
-4. **Babysit to green:** Once the PR is filed, use `babysit-pr`
+4. If user tells you "N rounds", run N rounds of review (review -> fix ->
+   again) with the latest Opus model. If Opus is not available, use the same
+   model as you are.
+5. **Babysit to green:** Once the PR is filed, use `babysit-pr`
    (`watch_pull_request` in T3 Code) to stay active through CI and review bots.
    Prove any fixes before pushing.
-5. **Stop at the gate:** Confirm on live GitHub that the PR is open, up to date
+6. **Stop at the gate:** Confirm on live GitHub that the PR is open, up to date
    with the base branch, mergeable, not draft/`WIP:`, auto-merge is off,
    required checks are green, and review bots/human requests are resolved. Stop
    watching and hand off.

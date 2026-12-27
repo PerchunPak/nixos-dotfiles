@@ -28,13 +28,16 @@ Only assume this autonomy when the user explicitly says "full send".
    a short problem/fix summary and the `Assisted-by` tag. Attach screenshots
    when you have changed frontend or they help (if you have a way to upload
    them).
-4. **Babysit to green:** Once the PR is filed, use `babysit-pr`
+4. If user tells you "N rounds", run N rounds of review (review -> fix ->
+   again) with the latest Opus model. If Opus is not available, use the same
+   model as you are.
+5. **Babysit to green:** Once the PR is filed, use `babysit-pr`
    (`watch_pull_request` in T3 Code) to stay active through CI and review bots.
    Prove any fixes before pushing.
-5. **Merge:** When the merge gate passes, merge via the repo's normal method
+6. **Merge:** When the merge gate passes, merge via the repo's normal method
    (never `--admin`). If a merge queue or auto-merge is used, wait until GitHub
    shows the PR as merged.
-6. **Report:** Share the PR link and decisions made.
+7. **Report:** Share the PR link and decisions made.
 
 ## Merge gate
 
