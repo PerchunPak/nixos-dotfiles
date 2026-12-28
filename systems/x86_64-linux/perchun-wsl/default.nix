@@ -1,4 +1,9 @@
-{ inputs, lib, ... }:
+{
+  inputs,
+  lib,
+  pkgs,
+  ...
+}:
 {
   imports = [
     inputs.nixos-wsl.nixosModules.default
@@ -31,4 +36,10 @@
       }
     ];
   };
+
+  environment.systemPackages = [
+    (pkgs.writeShellScriptBin "xdg-open" ''
+      exec /mnt/c/Windows/System32/rundll32.exe url.dll,FileProtocolHandler "$1"
+    '')
+  ];
 }
