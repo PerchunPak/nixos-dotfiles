@@ -200,7 +200,12 @@ let
       ghPath
     ];
 
-  claude-code = wrapAgent ./claude-code.nix;
+  # T3 Code links to images in scratchpads by path, and `/tmp` is lost on reboot
+  claudeTmpDir = "${config.home.homeDirectory}/.claude/tmp";
+  claude-code = wrapAgent {
+    imports = [ ./claude-code.nix ];
+    config.envDefault.CLAUDE_CODE_TMPDIR = claudeTmpDir;
+  };
   codex = wrapAgent ./codex.nix;
   lumo = wrapModules [ ./lumo.nix ];
   t3code = wrapAgent (
@@ -484,6 +489,8 @@ in
     };
     Install.WantedBy = [ "default.target" ];
   };
+
+  systemd.user.tmpfiles.rules = [ "d ${claudeTmpDir} 0700 - - 30d" ];
 
   my.persistence = {
     directories = [
