@@ -1,0 +1,539 @@
+diff --git a/src/Assets/GLSL/JumpFloodingFinal.frag b/src/Assets/GLSL/JumpFloodingFinal.frag
+index 6b21133..bbcd55c 100644
+--- a/src/Assets/GLSL/JumpFloodingFinal.frag
++++ b/src/Assets/GLSL/JumpFloodingFinal.frag
+@@ -6,11 +6,16 @@ uniform sampler2D Mask;
+ 
+ out vec3 FragColor;
+ 
++float Solid(vec4 color)
++{
++    return max(step(0.006, max(color.r, max(color.g, color.b))), step(0.5, color.a));
++}
++
+ void main()
+ {
+     vec2  pos = gl_FragCoord.xy;
+     ivec2 pos_int = ivec2(pos);
+-    float mask_alpha = texelFetch(Mask, pos_int, 0).a;
++    float mask_alpha = Solid(texelFetch(Mask, pos_int, 0));
+     vec2  target = texelFetch(Texture, pos_int, 0).xy;
+ 
+     float s = step(1e-6, mask_alpha);
+diff --git a/src/Assets/GLSL/JumpFloodingInnerInit.frag b/src/Assets/GLSL/JumpFloodingInnerInit.frag
+index 34ded10..70f47bc 100644
+--- a/src/Assets/GLSL/JumpFloodingInnerInit.frag
++++ b/src/Assets/GLSL/JumpFloodingInnerInit.frag
+@@ -6,6 +6,11 @@ uniform int       CornerRadius;
+ 
+ out vec2 FragColor;
+ 
++float Solid(vec4 color)
++{
++    return max(step(0.006, max(color.r, max(color.g, color.b))), step(0.5, color.a));
++}
++
+ void main()
+ {
+     int r = CornerRadius - 1;
+@@ -17,10 +22,10 @@ void main()
+     ivec2 left_pos  = pos + ivec2(-r, 0);
+     ivec2 right_pos = pos + ivec2( r, 0);
+ 
+-    float up    = mix(0.0, texelFetch(Texture, up_pos, 0).a,    step(0.0, float(up_pos.y)));
+-    float down  = mix(0.0, texelFetch(Texture, down_pos, 0).a,  step(float(down_pos.y), float(texture_size.y)));
+-    float left  = mix(0.0, texelFetch(Texture, left_pos, 0).a,  step(0.0, float(left_pos.x)));
+-    float right = mix(0.0, texelFetch(Texture, right_pos, 0).a, step(float(right_pos.x), float(texture_size.x)));
++    float up    = mix(0.0, Solid(texelFetch(Texture, up_pos, 0)),    step(0.0, float(up_pos.y)));
++    float down  = mix(0.0, Solid(texelFetch(Texture, down_pos, 0)),  step(float(down_pos.y), float(texture_size.y)));
++    float left  = mix(0.0, Solid(texelFetch(Texture, left_pos, 0)),  step(0.0, float(left_pos.x)));
++    float right = mix(0.0, Solid(texelFetch(Texture, right_pos, 0)), step(float(right_pos.x), float(texture_size.x)));
+ 
+     FragColor = mix(vec2(1e6), gl_FragCoord.xy, step(1e-6, min(min(up, down), min(left, right))));
+ }
+diff --git a/src/Assets/GLSL/JumpFloodingOuterInit.frag b/src/Assets/GLSL/JumpFloodingOuterInit.frag
+index ee8364c..3c30c6a 100644
+--- a/src/Assets/GLSL/JumpFloodingOuterInit.frag
++++ b/src/Assets/GLSL/JumpFloodingOuterInit.frag
+@@ -5,6 +5,11 @@ uniform sampler2D Texture;
+ 
+ out vec2 FragColor;
+ 
++float Solid(vec4 color)
++{
++    return max(step(0.006, max(color.r, max(color.g, color.b))), step(0.5, color.a));
++}
++
+ void main()
+ {
+     ivec2 pos = ivec2(gl_FragCoord.xy);
+@@ -15,11 +20,11 @@ void main()
+     ivec2 left_pos  = pos + ivec2(-1, 0);
+     ivec2 right_pos = pos + ivec2( 1, 0);
+ 
+-    float center = texelFetch(Texture, pos, 0).a;
+-    float up    = mix(0.0, texelFetch(Texture, up_pos, 0).a,    step(0.0, float(up_pos.y)));
+-    float down  = mix(0.0, texelFetch(Texture, down_pos, 0).a,  step(float(down_pos.y), float(texture_size.y)));
+-    float left  = mix(0.0, texelFetch(Texture, left_pos, 0).a,  step(0.0, float(left_pos.x)));
+-    float right = mix(0.0, texelFetch(Texture, right_pos, 0).a, step(float(right_pos.x), float(texture_size.x)));
++    float center = Solid(texelFetch(Texture, pos, 0));
++    float up    = mix(0.0, Solid(texelFetch(Texture, up_pos, 0)),    step(0.0, float(up_pos.y)));
++    float down  = mix(0.0, Solid(texelFetch(Texture, down_pos, 0)),  step(float(down_pos.y), float(texture_size.y)));
++    float left  = mix(0.0, Solid(texelFetch(Texture, left_pos, 0)),  step(0.0, float(left_pos.x)));
++    float right = mix(0.0, Solid(texelFetch(Texture, right_pos, 0)), step(float(right_pos.x), float(texture_size.x)));
+ 
+     float surrouding = step(1e-6, max(max(up, down), max(left, right)));
+     FragColor = mix(vec2(1e6), gl_FragCoord.xy, min(step(center, 1e-6), surrouding));
+diff --git a/src/Assets/GLSL/LiquidGlass.frag b/src/Assets/GLSL/LiquidGlass.frag
+index deb6681..e90b593 100644
+--- a/src/Assets/GLSL/LiquidGlass.frag
++++ b/src/Assets/GLSL/LiquidGlass.frag
+@@ -4,6 +4,8 @@ precision highp float;
+ uniform sampler2D Texture;
+ uniform sampler2D VDFMap;
+ uniform bool      HasVDFMap;
++uniform sampler2D Backdrop;
++uniform bool      HasBackdrop;
+ uniform vec2      TopLeft;
+ uniform vec2      BottomRight;
+ uniform vec2      Fullsize;
+@@ -24,6 +26,16 @@ out vec4 FragColor;
+ 
+ const float AIR_IOR            = 1.0;
+ const vec3  INCIDENT_VECTOR    = vec3(0.0, 0.0, -1.0);
++const float FROST              = 0.5;
++const int   FROST_TAPS         = 20;
++const float DIM_KNEE           = 0.75;
++const vec3  PANEL_TINT         = vec3(0.10, 0.10, 0.115);
++const float PANEL_VIBRANCY     = 1.5;
++const float PANEL_BLUR         = 2.5;
++const int   PANEL_TAPS         = 72;
++const float PANEL_BODY         = 0.25;
++const float PANEL_EDGE         = 0.12;
++const float PANEL_FRINGE       = 0.45;
+ const float M_PI               = 3.1415926535897932384626433832795;
+ const float SMOOTHING_CONSTANT = M_PI / 5.34665792551;
+ 
+@@ -72,6 +84,48 @@ float FresnelSchlick(float cos_theta, float f0)
+     return f0 + (1.0 - f0) * pow5(1.0 - cos_theta);
+ }
+ 
++vec3 SampleBackdrop(vec2 uv)
++{
++    vec2 px = 1.0 / vec2(textureSize(Backdrop, 0));
++    vec3 sum = texture(Backdrop, uv).rgb * 2.0;
++    sum += texture(Backdrop, uv + px * vec2(1.0, 0.5)).rgb;
++    sum += texture(Backdrop, uv + px * vec2(-1.0, -0.5)).rgb;
++    sum += texture(Backdrop, uv + px * vec2(-0.5, 1.0)).rgb;
++    sum += texture(Backdrop, uv + px * vec2(0.5, -1.0)).rgb;
++    return sum / 6.0;
++}
++
++vec3 SampleSoft(sampler2D source, vec2 uv, float radius, int taps)
++{
++    vec2 px = radius / vec2(textureSize(source, 0));
++    vec3 sum = texture(source, uv).rgb;
++    float weight = 1.0;
++    for (int i = 1; i < taps; i++)
++    {
++        float t = float(i) / float(taps);
++        float angle = float(i) * 2.39996323;
++        float w = exp(-2.0 * t);
++        sum += texture(source, uv + sqrt(t) * 2.0 * px * vec2(cos(angle), sin(angle))).rgb * w;
++        weight += w;
++    }
++    return sum / weight;
++}
++
++float MaskCoverage(vec2 uv)
++{
++    vec2 px = 1.0 / vec2(textureSize(VDFMap, 0));
++    float sum = 0.0;
++    float weight = 0.0;
++    for (int y = -2; y <= 2; y++) for (int x = -2; x <= 2; x++)
++    {
++        float w = exp(-0.5 * float(x * x + y * y));
++        vec2 p = uv + px * vec2(x, y);
++        sum += p == clamp(p, 0.0, 1.0) ? texture(VDFMap, p).z * w : 0.0;
++        weight += w;
++    }
++    return clamp((sum / weight - 0.64) * 2.5 + 0.5, 0.0, 1.0);
++}
++
+ void main()
+ {
+     float dist;
+@@ -86,8 +140,8 @@ void main()
+ 
+         vec2 vdf = vdf_map.xy;
+         float len = length(vdf);
+-        dist = max(len - CornerRadius + ZRadius, 0.0);
+-        alpha = vdf_map.z * smoothstep(0.0, 2.0, CornerRadius - len);
++        dist = len > 4.0 * CornerRadius ? 0.0 : max(len - CornerRadius + ZRadius, 0.0);
++        alpha = MaskCoverage(uv);
+         normal_2d = SafeNormalize(vdf);
+         normal = GetRoundNormal(normal_2d, dist, ZRadius);
+     }
+@@ -119,33 +173,50 @@ void main()
+         }
+     }
+     
+-    vec2 col = (normal.z * ZRadius + GlassThickness) / Fullsize;
++    float rim = clamp(dist / max(1e-3, ZRadius), 0.0, 1.0);
++    vec2 bend = -normal_2d * GlassThickness * (1.0 - sqrt(1.0 - rim * rim)) / Fullsize;
+     vec3 color;
++    vec2 sample_min = (TopLeft + 2.0 * FROST + 1.0) / Fullsize;
++    vec2 sample_max = (BottomRight - 2.0 * FROST - 1.0) / Fullsize;
+ 
+-    if (GlassDispersion) for (int i = 0; i < 3; i++)
++    if (HasBackdrop)
+     {
+-        vec3 refracted_n = refract(INCIDENT_VECTOR, normal, AIR_IOR / GlassIOR_RGB[i]);
+-        float cos_theta = max(1e-11, dot(refracted_n, INCIDENT_VECTOR));
+-
+-        vec2 uv_offset = col / cos_theta * refracted_n.xy;
+-        color[i] = texture(Texture, v_texcoord + uv_offset)[i];
++        vec3 clear;
++        for (int i = 0; i < 3; i++)
++        {
++            vec2 uv_offset = bend * (GlassDispersion ? mix(1.0, (GlassIOR_RGB[i] - AIR_IOR) / (GlassIOR - AIR_IOR), PANEL_FRINGE) : 1.0);
++            clear[i] = SampleBackdrop(clamp(v_texcoord + uv_offset, vec2(0.0), vec2(1.0)))[i];
++        }
++        float edge = smoothstep(0.1, 0.95, rim);
++        vec2 body_uv = clamp(v_texcoord + bend, vec2(0.0), vec2(1.0));
++        vec3 frosted = PANEL_BLUR > 0.0 ? SampleSoft(Backdrop, body_uv, PANEL_BLUR, PANEL_TAPS) : texture(Texture, body_uv).rgb;
++        frosted = clamp(mix(vec3(dot(frosted, vec3(0.2126, 0.7152, 0.0722))), frosted, PANEL_VIBRANCY), 0.0, 1.0);
++        color = mix(frosted, clear, edge);
++        color = mix(color, PANEL_TINT, mix(PANEL_BODY, PANEL_EDGE, edge));
++    }
++    else if (GlassDispersion) for (int i = 0; i < 3; i++)
++    {
++        vec2 uv_offset = bend * (GlassIOR_RGB[i] - AIR_IOR) / (GlassIOR - AIR_IOR);
++        color[i] = SampleSoft(Texture, clamp(v_texcoord + uv_offset, sample_min, sample_max), FROST, FROST_TAPS)[i];
+     }
+     else
+     {
+-        vec3 refracted_n = refract(INCIDENT_VECTOR, normal, AIR_IOR / GlassIOR);
+-        float cos_theta = max(1e-11, dot(refracted_n, INCIDENT_VECTOR));
+-
+-        vec2 uv_offset = col / cos_theta * refracted_n.xy;
+-        color = texture(Texture, v_texcoord + uv_offset).rgb;
++        color = SampleSoft(Texture, clamp(v_texcoord + bend, sample_min, sample_max), FROST, FROST_TAPS);
+     }
+ 
+-    color = mix(color, TintColor.rgb, TintColor.a);
+-    color *= Brightness;
++    color = HasBackdrop ? color : mix(color, TintColor.rgb, TintColor.a);
++    float white_point = clamp(Brightness, 0.01, 1.0);
++    float luma = dot(color, vec3(0.2126, 0.7152, 0.0722));
++    float knee = white_point * DIM_KNEE;
++    float room = white_point - knee;
++    float dimmed = knee + room * (1.0 - exp(-(luma - knee) / room)) / (1.0 - exp(-(1.0 - knee) / room));
++    color *= luma > knee ? dimmed / luma : 1.0;
+ 
+     if (HighlightStyle > 0)
+     {
+         float n_dot_v = max(dot(normal, -INCIDENT_VECTOR), 0.0);
+-        float fresnel = FresnelSchlick(n_dot_v, IORToF0(GlassIOR));
++        float f0 = IORToF0(GlassIOR);
++        float fresnel = (FresnelSchlick(n_dot_v, f0) - f0) / (1.0 - f0);
+         switch (HighlightStyle)
+         {
+             case 1:
+diff --git a/src/Context/ClientContext.cpp b/src/Context/ClientContext.cpp
+index ca49660..4ae78ca 100644
+--- a/src/Context/ClientContext.cpp
++++ b/src/Context/ClientContext.cpp
+@@ -7,6 +7,15 @@
+ #include <hyprland/src/event/EventBus.hpp>
+ #include <hyprland/src/render/gl/GLTexture.hpp>
+ 
++constexpr int   POPUP_CORNER_RADIUS   = 30;
++constexpr int   POPUP_Z_RADIUS        = 16;
++constexpr float POPUP_GLASS_THICKNESS = 40.0;
++constexpr float POPUP_BRIGHTNESS      = 0.38;
++
++constexpr int   MENU_CORNER_RADIUS   = 14;
++constexpr int   MENU_Z_RADIUS        = 9;
++constexpr float MENU_GLASS_THICKNESS = 24.0;
++
+ UP<CHyprSignalListener> g_WindowOpened;
+ UP<CHyprSignalListener> g_WindowClosed;
+ UP<CHyprSignalListener> g_LayerOpened;
+@@ -40,11 +49,13 @@ void ClientContext::Init()
+     g_WindowClosed = makeUnique<CHyprSignalListener>(Event::bus()->m_events.window.close.listen([&](const PHLWINDOW& window)
+     {
+         g_ClientContexts.erase(window.get());
++        g_PopupContexts.erase(window.get());
+     }));
+ 
+     g_LayerClosed = makeUnique<CHyprSignalListener>(Event::bus()->m_events.layer.closed.listen([&](const PHLLS& layer)
+     {
+         g_ClientContexts.erase(layer.get());
++        g_PopupContexts.erase(layer.get());
+     }));
+ }
+ 
+@@ -55,6 +66,7 @@ void ClientContext::Destroy()
+     g_WindowClosed.reset();
+     g_LayerClosed.reset();
+     g_ClientContexts.clear();
++    g_PopupContexts.clear();
+ }
+ 
+ SP<ClientContext> ClientContext::GetContext(const client_t client)
+@@ -67,6 +79,49 @@ SP<ClientContext> ClientContext::GetContext(const client_t client)
+     return iter->second;
+ }
+ 
++SP<ClientContext> ClientContext::GetPopupContext(const client_t client)
++{
++    auto parent = GetContext(client);
++    if (!parent)
++        return nullptr;
++    auto& popup_context = g_PopupContexts[client];
++    if (!popup_context)
++        popup_context = makeShared<ClientContext>(client, parent->GetType());
++    if (parent->GetType() == ClientType::WINDOW)
++    {
++        using enum ConfigManager::ConfigType;
++        if (popup_context->RuleConfigValueCache)
++            return popup_context;
++        popup_context->RuleConfigValueCache = makeUnique<std::array<ConfigManager::Variant, CONFIG_LAST>>();
++        auto& cache = *popup_context->RuleConfigValueCache;
++        cache[EFFECT]                = Config::INTEGER{1};
++        cache[CORNER_RADIUS]         = Config::INTEGER{MENU_CORNER_RADIUS};
++        cache[Z_RADIUS]              = Config::INTEGER{MENU_Z_RADIUS};
++        cache[GLASS_THICKNESS]       = Config::FLOAT{MENU_GLASS_THICKNESS};
++        cache[GLASS_IOR]             = Config::FLOAT{1.5};
++        cache[GLASS_IOR_R]           = Config::FLOAT{1.36};
++        cache[GLASS_IOR_G]           = Config::FLOAT{1.5};
++        cache[GLASS_IOR_B]           = Config::FLOAT{1.64};
++        cache[GLASS_DISPERSION]      = Config::BOOL{true};
++        cache[BRIGHTNESS]            = Config::FLOAT{POPUP_BRIGHTNESS};
++        cache[HIGHLIGHT_STYLE]       = Config::INTEGER{0};
++        cache[VDF_MAP_MODE]          = Config::INTEGER{1};
++        cache[VDF_MAP_UPDATE_POLICY] = Config::INTEGER{-2};
++    }
++    else if (parent->RuleConfigValueCache)
++    {
++        popup_context->RuleConfigValueCache = makeUnique<std::array<ConfigManager::Variant, ConfigManager::ConfigType::CONFIG_LAST>>(*parent->RuleConfigValueCache);
++        auto& cache = *popup_context->RuleConfigValueCache;
++        cache[ConfigManager::ConfigType::CORNER_RADIUS]   = Config::INTEGER{POPUP_CORNER_RADIUS};
++        cache[ConfigManager::ConfigType::Z_RADIUS]        = Config::INTEGER{POPUP_Z_RADIUS};
++        cache[ConfigManager::ConfigType::GLASS_THICKNESS] = Config::FLOAT{POPUP_GLASS_THICKNESS};
++        cache[ConfigManager::ConfigType::BRIGHTNESS]      = Config::FLOAT{POPUP_BRIGHTNESS};
++    }
++    else
++        popup_context->RuleConfigValueCache.reset();
++    return popup_context;
++}
++
+ SP<ClientContext> ClientContext::CreateContext(const client_t client, const ClientType client_type)
+ {
+     return g_ClientContexts.emplace(client, makeShared<ClientContext>(client, client_type)).first->second;
+diff --git a/src/Context/ClientContext.h b/src/Context/ClientContext.h
+index f457747..383da74 100644
+--- a/src/Context/ClientContext.h
++++ b/src/Context/ClientContext.h
+@@ -23,6 +23,7 @@ public:
+     static void Init();
+     static void Destroy();
+     static SP<ClientContext> GetContext(const client_t client);
++    static SP<ClientContext> GetPopupContext(const client_t client);
+     static SP<ClientContext> CreateContext(const client_t client, const ClientType client_type);
+ 
+ public:
+@@ -65,3 +66,4 @@ public:
+ };
+ 
+ inline std::map<client_t, SP<ClientContext>> g_ClientContexts;
++inline std::map<client_t, SP<ClientContext>> g_PopupContexts;
+diff --git a/src/Hooks/Hooks.cpp b/src/Hooks/Hooks.cpp
+index c9b2665..527856e 100644
+--- a/src/Hooks/Hooks.cpp
++++ b/src/Hooks/Hooks.cpp
+@@ -21,6 +21,8 @@ using Hyprutils::Utils::CScopeGuard;
+ using Render::ITexture;
+ 
+ bool InCSurfacePassElementDraw = false;
++bool InPopupDraw = false;
++bool InPanelDraw = false;
+ bool InCHyprOpenGLImplRenderTextureWithBlurInternal = false;
+ SP<AsyncSSBOReadback> g_BlackDetectionReadback;
+ 
+@@ -38,7 +40,7 @@ void HookIElementRendererDrawSurface(Render::IElementRenderer* this_ptr, Render:
+     bool hyprliquid_enabled = false;
+     auto& m_data = element->m_data;
+ 
+-    if (m_data.popup)
++    if (m_data.popup && !m_data.blur)
+         return IElementRendererDrawSurface_t(g_IElementRendererDrawSurfaceHook->m_original)(this_ptr, ctx, element, damage);
+ 
+     if (m_data.pLS)
+@@ -66,13 +68,15 @@ void HookIElementRendererDrawSurface(Render::IElementRenderer* this_ptr, Render:
+             }
+         }
+     }
+-    else if (m_data.pWindow && EFFECT[m_data.pWindow.get()] != 0)
++    else if (m_data.pWindow && (m_data.popup || EFFECT[m_data.pWindow.get()] != 0))
+         hyprliquid_enabled = true;
+ 
+     if (hyprliquid_enabled)
+     {
+         InCSurfacePassElementDraw = true;
+-        CScopeGuard guard { []{ InCSurfacePassElementDraw = false; } };
++        InPopupDraw = m_data.popup;
++        InPanelDraw = (m_data.pLS || m_data.popup) && m_data.blur;
++        CScopeGuard guard { []{ InCSurfacePassElementDraw = false; InPopupDraw = false; InPanelDraw = false; } };
+         return IElementRendererDrawSurface_t(g_IElementRendererDrawSurfaceHook->m_original)(this_ptr, ctx, element, damage);
+     }
+ 
+@@ -114,7 +118,7 @@ void HookCHyprOpenGLImplRenderTextureInternal(Render::GL::CHyprOpenGLImpl* this_
+     else if (data.currentLS)
+         client = data.currentLS.get();
+ 
+-    auto client_context = ClientContext::GetContext(client);
++    auto client_context = InPopupDraw ? ClientContext::GetPopupContext(client) : ClientContext::GetContext(client);
+     if (!client_context)
+         return CHyprOpenGLImplRenderTextureInternal_t(g_CHyprOpenGLImplRenderTextureInternalHook->m_original)(this_ptr, ctx, tex, box, data);
+ 
+@@ -149,9 +153,9 @@ void HookCHyprOpenGLImplRenderTextureInternal(Render::GL::CHyprOpenGLImpl* this_
+             else switch(effect)
+             {
+                 case 1:
+-                    if (render_data.currentWindow && Fullscreen::controller()->isFullscreen(render_data.currentWindow.lock(), Fullscreen::eFullscreenMode::FSMODE_FULLSCREEN))
++                    if (!InPopupDraw && render_data.currentWindow && Fullscreen::controller()->isFullscreen(render_data.currentWindow.lock(), Fullscreen::eFullscreenMode::FSMODE_FULLSCREEN))
+                         return CHyprOpenGLImplRenderTextureInternal_t(g_CHyprOpenGLImplRenderTextureInternalHook->m_original)(this_ptr, ctx, tex, box, data);
+-                    RenderLiquidGlass(ctx, *fb, tex, box, data, GetOrUpdateVDFMap(ctx, CLIENT_TEXTURE, data, client_context), client_context);
++                    RenderLiquidGlass(ctx, *fb, tex, box, data, GetOrUpdateVDFMap(ctx, CLIENT_TEXTURE, data, client_context), client_context, InPanelDraw ? render_data.currentFB->getTexture() : nullptr);
+                     break;
+                 case 2:
+                     RenderAcrylic(ctx, *fb, tex, CLIENT_TEXTURE, box, data, false, client_context);
+diff --git a/src/Render/LiquidGlass.cpp b/src/Render/LiquidGlass.cpp
+index d79c01a..8797186 100644
+--- a/src/Render/LiquidGlass.cpp
++++ b/src/Render/LiquidGlass.cpp
+@@ -5,7 +5,7 @@
+ 
+ using namespace Shaders;
+ 
+-void RenderLiquidGlass(Render::CRenderContext& ctx, IFramebuffer& fb, const SP<ITexture>& texture, const CBox& box, const Render::GL::CHyprOpenGLImpl::STextureRenderData& data, const SP<ITexture>& vdf_map, const SP<ClientContext>& client_context)
++void RenderLiquidGlass(Render::CRenderContext& ctx, IFramebuffer& fb, const SP<ITexture>& texture, const CBox& box, const Render::GL::CHyprOpenGLImpl::STextureRenderData& data, const SP<ITexture>& vdf_map, const SP<ClientContext>& client_context, const SP<ITexture>& backdrop)
+ {
+     static auto CORNER_RADIUS    = RuleOrConfigValue<Config::INTEGER>(ConfigManager::ConfigType::CORNER_RADIUS);
+     static auto Z_RADIUS         = RuleOrConfigValue<Config::INTEGER>(ConfigManager::ConfigType::Z_RADIUS);
+@@ -78,7 +78,21 @@ void RenderLiquidGlass(Render::CRenderContext& ctx, IFramebuffer& fb, const SP<I
+     else
+         shader->setUniformInt((eShaderUniform)CUSTOM_SHADER_HAS_VDF_MAP, false);
+ 
++    shader->setUniformInt((eShaderUniform)CUSTOM_SHADER_HAS_BACKDROP, backdrop != nullptr);
++    if (backdrop)
++    {
++        shader->setUniformInt((eShaderUniform)CUSTOM_SHADER_BACKDROP, 2);
++        glActiveTexture(GL_TEXTURE2);
++        backdrop->bind();
++    }
++
+     RenderShader(ctx, fb, texture, shader, data.damage);
++    if (backdrop)
++    {
++        glActiveTexture(GL_TEXTURE2);
++        backdrop->unbind();
++        glActiveTexture(GL_TEXTURE0);
++    }
+     if (vdf_map)
+         vdf_map->unbind();
+ }
+diff --git a/src/Render/Render.h b/src/Render/Render.h
+index d13e877..91998c3 100644
+--- a/src/Render/Render.h
++++ b/src/Render/Render.h
+@@ -23,7 +23,7 @@ bool   IsTextureBlack(const SP<ITexture>& texture, SP<AsyncSSBOReadback> readbac
+ SP<IFramebuffer> BlurTextureWithDamage(Render::CRenderContext& ctx, const float a, CRegion* originalDamage, const Config::INTEGER blur_size, const Config::INTEGER blur_passes, const SP<IFramebuffer>& source = nullptr);
+ SP<ITexture> EnsureBlur(Render::CRenderContext& ctx, const float a, CRegion* originalDamage, SP<ITexture> texture, const Config::INTEGER blur_size, const Config::INTEGER blur_passes);
+ 
+-void RenderLiquidGlass(Render::CRenderContext& ctx, IFramebuffer& fb, const SP<ITexture>& texture, const CBox& box, const Render::GL::CHyprOpenGLImpl::STextureRenderData& data, const SP<ITexture>& vdf_map = nullptr, const SP<ClientContext>& client_context = nullptr);
++void RenderLiquidGlass(Render::CRenderContext& ctx, IFramebuffer& fb, const SP<ITexture>& texture, const CBox& box, const Render::GL::CHyprOpenGLImpl::STextureRenderData& data, const SP<ITexture>& vdf_map = nullptr, const SP<ClientContext>& client_context = nullptr, const SP<ITexture>& backdrop = nullptr);
+ void RenderAcrylic(Render::CRenderContext& ctx, IFramebuffer& fb, const SP<ITexture>& texture, const SP<ITexture>& mask, const CBox& box, const Render::GL::CHyprOpenGLImpl::STextureRenderData& data, const bool thin = false, const SP<ClientContext>& client_context = nullptr);
+ void RenderMica(Render::CRenderContext& ctx, IFramebuffer& fb, const SP<ITexture>& mask, const CBox& box, const Render::GL::CHyprOpenGLImpl::STextureRenderData& data, const bool alt = false, const SP<ClientContext>& client_context = nullptr);
+ void RenderAero(Render::CRenderContext& ctx, IFramebuffer& fb, const SP<ITexture>& texture, const SP<ITexture>& mask, const CBox &box, const Render::GL::CHyprOpenGLImpl::STextureRenderData& data, const SP<ClientContext>& client_context = nullptr);
+diff --git a/src/Shaders/Shaders.cpp b/src/Shaders/Shaders.cpp
+index 390e8fc..538d8c4 100644
+--- a/src/Shaders/Shaders.cpp
++++ b/src/Shaders/Shaders.cpp
+@@ -219,6 +219,8 @@ namespace Shaders
+         m_uniformLocations[CUSTOM_SHADER_GLASS_DISPERSION] = glGetUniformLocation(program, "GlassDispersion");
+         m_uniformLocations[CUSTOM_SHADER_GLASS_IOR_RGB]    = glGetUniformLocation(program, "GlassIOR_RGB");
+         m_uniformLocations[CUSTOM_SHADER_GLASS_THICKNESS]  = glGetUniformLocation(program, "GlassThickness");
++        m_uniformLocations[CUSTOM_SHADER_BACKDROP]         = glGetUniformLocation(program, "Backdrop");
++        m_uniformLocations[CUSTOM_SHADER_HAS_BACKDROP]     = glGetUniformLocation(program, "HasBackdrop");
+ 
+         Robber<CShader, void()>::Call(shader.get());
+         g_LiquidGlassShader = shader;
+diff --git a/src/Shaders/Shaders.h b/src/Shaders/Shaders.h
+index bfcd001..6bc348a 100644
+--- a/src/Shaders/Shaders.h
++++ b/src/Shaders/Shaders.h
+@@ -84,7 +84,9 @@ namespace Shaders
+ 
+         CUSTOM_SHADER_JFA_STRIDE,
+         CUSTOM_SHADER_JFA_DIRECTION,
+-        CUSTOM_SHADER_MASK_TEXTURE
++        CUSTOM_SHADER_MASK_TEXTURE,
++        CUSTOM_SHADER_BACKDROP,
++        CUSTOM_SHADER_HAS_BACKDROP
+ 
+     };
+ 
+diff --git a/src/Utils/EffectDamageManager.cpp b/src/Utils/EffectDamageManager.cpp
+index fc2b88b..add5a92 100644
+--- a/src/Utils/EffectDamageManager.cpp
++++ b/src/Utils/EffectDamageManager.cpp
+@@ -8,6 +8,7 @@
+ #include <hyprland/src/desktop/view/window/Window.hpp>
+ #include <hyprland/src/desktop/view/window/WindowPresentation.hpp>
+ #include <hyprland/src/desktop/view/LayerSurface.hpp>
++#include <hyprland/src/desktop/view/Popup.hpp>
+ #include <hyprland/src/render/WindowRenderPresentation.hpp>
+ #include <hyprland/src/render/scene/SceneSelection.hpp>
+ #include <tuple>
+@@ -63,6 +64,21 @@ void EffectDamageManager::ExpandDamageForEffects(Render::CRenderContext& ctx)
+         boxes.emplace_back(box, EffectBackdropMargin(effect), false);
+     };
+ 
++    const auto CollectPopups = [&boxes, &monitor](const SP<Desktop::View::CPopup>& head)
++    {
++        if (!head)
++            return;
++
++        head->breadthfirst([&boxes, &monitor](SP<Desktop::View::CPopup> popup, void*)
++        {
++            if (!popup || !popup->mapped() || !popup->shouldBlur())
++                return;
++
++            const CBox box = CBox{popup->coordsGlobal(), popup->size()}.translate(-monitor->m_position);
++            boxes.emplace_back(box, EffectBackdropMargin(1), false);
++        }, nullptr);
++    };
++
+     for (const auto& window : Desktop::windowState()->windows())
+     {
+         if (!window || !window->mapped() || window->isHidden() || window->m_monitor.lock() != monitor)
+@@ -74,6 +90,7 @@ void EffectDamageManager::ExpandDamageForEffects(Render::CRenderContext& ctx)
+ 
+         CBox box = { pos.x - monitor->m_position.x, pos.y - monitor->m_position.y, size.x, size.y };
+         CollectBox(window.get(), box);
++        CollectPopups(window->popupHead());
+     }
+ 
+     for (const auto& layer : Desktop::layerState()->layers())
+@@ -86,6 +103,8 @@ void EffectDamageManager::ExpandDamageForEffects(Render::CRenderContext& ctx)
+ 
+         CBox box = { pos.x - monitor->m_position.x, pos.y - monitor->m_position.y, size.x, size.y };
+         CollectBox(layer.get(), box);
++        if (EFFECT[layer.get()] != 0)
++            CollectPopups(layer->popupHead());
+     }
+ 
+     if (boxes.empty())

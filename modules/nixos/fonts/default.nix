@@ -7,6 +7,8 @@
       # monospace
       nerd-fonts.meslo-lg
       nerd-fonts.jetbrains-mono
+      # sans-serif
+      inter
       # japanese
       ipafont
     ];

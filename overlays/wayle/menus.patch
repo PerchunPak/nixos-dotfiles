@@ -1,0 +1,318 @@
+--- a/crates/wayle-shell/src/shell/bar/dropdowns/audio/device_picker/mod.rs
++++ b/crates/wayle-shell/src/shell/bar/dropdowns/audio/device_picker/mod.rs
+@@ -55,6 +55,8 @@
+                 add_css_class: "picker-body",
+                 set_vexpand: true,
+                 set_hscrollbar_policy: gtk::PolicyType::Never,
++                set_propagate_natural_height: true,
++                set_max_content_height: 360,
+ 
+                 #[local_ref]
+                 device_list -> gtk::ListBox {
+--- a/crates/wayle-shell/src/shell/bar/dropdowns/audio/main_section/app_volumes/mod.rs
++++ b/crates/wayle-shell/src/shell/bar/dropdowns/audio/main_section/app_volumes/mod.rs
+@@ -42,6 +42,8 @@
+                 add_css_class: "app-volumes-scroll",
+                 set_vexpand: true,
+                 set_hscrollbar_policy: gtk::PolicyType::Never,
++                set_propagate_natural_height: true,
++                set_max_content_height: 280,
+ 
+                 gtk::Box {
+                     set_orientation: gtk::Orientation::Vertical,
+--- a/crates/wayle-shell/src/shell/bar/dropdowns/audio/mod.rs
++++ b/crates/wayle-shell/src/shell/bar/dropdowns/audio/mod.rs
+@@ -19,7 +19,6 @@
+ use crate::{i18n::t, shell::bar::dropdowns::scaled_dimension};
+ 
+ const BASE_WIDTH: f32 = 382.0;
+-const BASE_HEIGHT: f32 = 512.0;
+ 
+ #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+ pub(super) enum AudioPage {
+@@ -40,7 +39,6 @@
+ 
+ pub(crate) struct AudioDropdown {
+     scaled_width: i32,
+-    scaled_height: i32,
+     active_page: AudioPage,
+     main_section: Controller<MainSection>,
+     output_picker: Controller<DevicePicker>,
+@@ -61,8 +59,6 @@
+             set_has_arrow: false,
+             #[watch]
+             set_width_request: model.scaled_width,
+-            #[watch]
+-            set_height_request: model.scaled_height,
+ 
+             #[template]
+             Dropdown {
+@@ -86,6 +82,8 @@
+                     set_vexpand: true,
+                     set_transition_type: gtk::StackTransitionType::SlideLeftRight,
+                     set_transition_duration: 200,
++                    set_vhomogeneous: false,
++                    set_interpolate_size: true,
+                     #[local_ref]
+                     add_named[Some("main")] = main_section_widget -> gtk::Box {},
+ 
+@@ -135,7 +133,6 @@
+ 
+         let model = Self {
+             scaled_width: scaled_dimension(BASE_WIDTH, scale),
+-            scaled_height: scaled_dimension(BASE_HEIGHT, scale),
+             active_page: AudioPage::Main,
+             main_section,
+             output_picker,
+@@ -176,7 +173,6 @@
+         match msg {
+             AudioDropdownCmd::ScaleChanged(scale) => {
+                 self.scaled_width = scaled_dimension(BASE_WIDTH, scale);
+-                self.scaled_height = scaled_dimension(BASE_HEIGHT, scale);
+             }
+         }
+     }
+--- a/crates/wayle-shell/src/shell/bar/dropdowns/bluetooth/mod.rs
++++ b/crates/wayle-shell/src/shell/bar/dropdowns/bluetooth/mod.rs
+@@ -58,8 +58,6 @@
+             set_has_arrow: false,
+             #[watch]
+             set_width_request: model.scaled_width,
+-            #[watch]
+-            set_height_request: model.scaled_height,
+ 
+             #[template]
+             Dropdown {
+@@ -159,6 +157,9 @@
+                         add_css_class: "bluetooth-scroll",
+                         set_vexpand: true,
+                         set_hscrollbar_policy: gtk::PolicyType::Never,
++                        set_propagate_natural_height: true,
++                        #[watch]
++                        set_max_content_height: model.scaled_height,
+ 
+                         gtk::Box {
+                             set_orientation: gtk::Orientation::Vertical,
+--- a/crates/wayle-shell/src/shell/bar/dropdowns/media/mod.rs
++++ b/crates/wayle-shell/src/shell/bar/dropdowns/media/mod.rs
+@@ -18,7 +18,6 @@
+ use crate::shell::bar::dropdowns::scaled_dimension;
+ 
+ const BASE_WIDTH: f32 = 380.0;
+-const BASE_HEIGHT: f32 = 410.0;
+ 
+ #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+ enum MediaPage {
+@@ -37,7 +36,6 @@
+ 
+ pub(crate) struct MediaDropdown {
+     scaled_width: i32,
+-    scaled_height: i32,
+     active_page: MediaPage,
+     player_view: Controller<PlayerView>,
+     source_picker: Controller<SourcePicker>,
+@@ -57,8 +55,6 @@
+             set_has_arrow: false,
+             #[watch]
+             set_width_request: model.scaled_width,
+-            #[watch]
+-            set_height_request: model.scaled_height,
+ 
+             #[template]
+             Dropdown {
+@@ -67,6 +63,8 @@
+                     set_vexpand: true,
+                     set_transition_type: gtk::StackTransitionType::SlideLeftRight,
+                     set_transition_duration: 200,
++                    set_vhomogeneous: false,
++                    set_interpolate_size: true,
+                     #[local_ref]
+                     add_named[Some("main")] = player_view_widget -> gtk::Box {},
+ 
+@@ -102,7 +100,6 @@
+ 
+         let model = Self {
+             scaled_width: scaled_dimension(BASE_WIDTH, scale),
+-            scaled_height: scaled_dimension(BASE_HEIGHT, scale),
+             active_page: MediaPage::Main,
+             player_view,
+             source_picker,
+@@ -149,7 +146,6 @@
+         match msg {
+             MediaDropdownCmd::ScaleChanged(scale) => {
+                 self.scaled_width = scaled_dimension(BASE_WIDTH, scale);
+-                self.scaled_height = scaled_dimension(BASE_HEIGHT, scale);
+             }
+         }
+     }
+--- a/crates/wayle-shell/src/shell/bar/dropdowns/media/player_view/mod.rs
++++ b/crates/wayle-shell/src/shell/bar/dropdowns/media/player_view/mod.rs
+@@ -157,7 +157,7 @@
+                             set_class_active: ("placeholder", model.title.is_empty()),
+                             set_ellipsize: gtk::pango::EllipsizeMode::End,
+                             set_max_width_chars: 1,
+-                            set_xalign: 0.5,
++                            set_xalign: 0.0,
+                         },
+ 
+                         #[name = "artist_label"]
+@@ -169,7 +169,7 @@
+                             set_class_active: ("placeholder", model.artist.is_empty()),
+                             set_ellipsize: gtk::pango::EllipsizeMode::End,
+                             set_max_width_chars: 1,
+-                            set_xalign: 0.5,
++                            set_xalign: 0.0,
+                         },
+ 
+                         #[name = "album_label"]
+@@ -181,7 +181,7 @@
+                             set_class_active: ("placeholder", model.album.is_empty()),
+                             set_ellipsize: gtk::pango::EllipsizeMode::End,
+                             set_max_width_chars: 1,
+-                            set_xalign: 0.5,
++                            set_xalign: 0.0,
+                         },
+                     },
+ 
+--- a/crates/wayle-shell/src/shell/bar/dropdowns/media/source_picker/mod.rs
++++ b/crates/wayle-shell/src/shell/bar/dropdowns/media/source_picker/mod.rs
+@@ -55,6 +55,8 @@
+                 add_css_class: "picker-body",
+                 set_vexpand: true,
+                 set_hscrollbar_policy: gtk::PolicyType::Never,
++                set_propagate_natural_height: true,
++                set_max_content_height: 360,
+ 
+                 #[local_ref]
+                 source_list -> gtk::ListBox {
+--- a/crates/wayle-shell/src/shell/bar/dropdowns/network/available_networks/mod.rs
++++ b/crates/wayle-shell/src/shell/bar/dropdowns/network/available_networks/mod.rs
+@@ -92,6 +92,8 @@
+                     add_css_class: "network-list-scroll",
+                     set_vexpand: true,
+                     set_hscrollbar_policy: gtk::PolicyType::Never,
++                    set_propagate_natural_height: true,
++                    set_max_content_height: 320,
+ 
+                     #[local_ref]
+                     network_list_widget -> gtk::Box {
+--- a/crates/wayle-shell/src/shell/bar/dropdowns/network/mod.rs
++++ b/crates/wayle-shell/src/shell/bar/dropdowns/network/mod.rs
+@@ -25,12 +25,10 @@
+ use crate::{i18n::t, shell::bar::dropdowns::scaled_dimension};
+ 
+ const BASE_WIDTH: f32 = 382.0;
+-const BASE_HEIGHT: f32 = 512.0;
+ 
+ pub(crate) struct NetworkDropdown {
+     network: Arc<NetworkService>,
+     scaled_width: i32,
+-    scaled_height: i32,
+     wifi_enabled: bool,
+     wifi_available: bool,
+     scanning: bool,
+@@ -53,8 +51,6 @@
+             set_has_arrow: false,
+             #[watch]
+             set_width_request: model.scaled_width,
+-            #[watch]
+-            set_height_request: model.scaled_height,
+ 
+             #[template]
+             Dropdown {
+@@ -156,7 +152,6 @@
+         let mut model = Self {
+             network: init.network,
+             scaled_width: scaled_dimension(BASE_WIDTH, scale),
+-            scaled_height: scaled_dimension(BASE_HEIGHT, scale),
+             wifi_enabled,
+             wifi_available,
+             scanning: false,
+@@ -232,7 +227,6 @@
+         match msg {
+             NetworkDropdownCmd::ScaleChanged(scale) => {
+                 self.scaled_width = scaled_dimension(BASE_WIDTH, scale);
+-                self.scaled_height = scaled_dimension(BASE_HEIGHT, scale);
+             }
+ 
+             NetworkDropdownCmd::WifiDeviceChanged => {
+--- a/crates/wayle-shell/src/shell/bar/dropdowns/notification/mod.rs
++++ b/crates/wayle-shell/src/shell/bar/dropdowns/notification/mod.rs
+@@ -54,8 +54,6 @@
+             set_has_arrow: false,
+             #[watch]
+             set_width_request: model.scaled_width,
+-            #[watch]
+-            set_height_request: model.scaled_height,
+ 
+             #[template]
+             Dropdown {
+@@ -153,6 +151,9 @@
+                         add_css_class: "notification-dropdown-scroll",
+                         set_vexpand: true,
+                         set_hscrollbar_policy: gtk::PolicyType::Never,
++                        set_propagate_natural_height: true,
++                        #[watch]
++                        set_max_content_height: model.scaled_height,
+                         #[watch]
+                         set_visible: model.has_notifications,
+ 
+--- a/crates/wayle-shell/src/shell/bar/dropdowns/registry.rs
++++ b/crates/wayle-shell/src/shell/bar/dropdowns/registry.rs
+@@ -223,6 +223,56 @@
+         });
+ 
+ 
++        let relayout: Rc<RefCell<Option<(gtk::gdk::FrameClock, [gtk::glib::SignalHandlerId; 2])>>> =
++            Rc::default();
++
++        let stop = |relayout: &RefCell<
++            Option<(gtk::gdk::FrameClock, [gtk::glib::SignalHandlerId; 2])>,
++        >| {
++            if let Some((clock, handlers)) = relayout.take() {
++                for handler in handlers {
++                    clock.disconnect(handler);
++                }
++            }
++        };
++
++        let relayout_start = relayout.clone();
++        popover.connect_map(move |popover| {
++            stop(&relayout_start);
++
++            let Some(clock) = popover.parent().and_then(|parent| parent.frame_clock()) else {
++                return;
++            };
++
++            let popover = popover.downgrade();
++            let presented_size = Rc::new(Cell::new((0, 0)));
++            let represent = move || {
++                let Some(popover) = popover.upgrade() else {
++                    return;
++                };
++                if !popover.is_mapped() {
++                    return;
++                }
++                let (_, natural) = popover.preferred_size();
++                let size = (natural.width(), natural.height());
++                if presented_size.replace(size) != size {
++                    popover.queue_allocate();
++                    popover.present();
++                }
++            };
++
++            let handlers = ["before-paint", "update"].map(|phase| {
++                let represent = represent.clone();
++                clock.connect_local(phase, true, move |_| {
++                    represent();
++                    None
++                })
++            });
++            relayout_start.replace(Some((clock, handlers)));
++        });
++
++        popover.connect_unmap(move |_| stop(&relayout));
++
+         let thaw = thaw_target.clone();
+         let wiring_closed = wiring.clone();
+         let dismiss_closed = current_dismiss.clone();

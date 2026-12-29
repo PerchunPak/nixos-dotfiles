@@ -15,6 +15,7 @@
       enable = true;
       systemd.enable = false;
       configType = "lua";
+      plugins = [ pkgs.my.hyprliquid ];
     };
 
     xdg.portal.extraPortals = [

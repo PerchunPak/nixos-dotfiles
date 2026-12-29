@@ -163,18 +163,24 @@ hl.config({
 		gaps_in = 5,
 		gaps_out = 10,
 		border_size = 1,
+		col = {
+			active_border = "rgba(cba6f7ee)",
+			inactive_border = "rgba(313244aa)",
+		},
 	},
 
 	decoration = {
-		rounding = 5,
+		rounding = 16,
 		inactive_opacity = 0.8,
 
 		dim_inactive = true,
 		dim_strength = 0.1,
 
 		blur = {
-			size = 2,
-			passes = 2,
+			size = 8,
+			passes = 4,
+			popups = true,
+			popups_ignorealpha = 0.02,
 		},
 	},
 
@@ -206,6 +212,11 @@ hl.animation({
 	bezier = "easeOutExpo",
 	style = "slidefadevert 20%",
 })
+
+-- Fading layers and popups lose their liquid glass before they disappear
+for _, leaf in ipairs({ "layersOut", "fadeLayersOut", "fadePopupsOut" }) do
+	hl.animation({ leaf = leaf, enabled = false })
+end
 
 -- See https://wiki.hypr.land/Configuring/Layouts/Dwindle-Layout/ for more
 -- hl.config({
@@ -337,6 +348,52 @@ hl.window_rule({
 hl.layer_rule({ match = { namespace = "logout_dialog" }, blur = true })
 hl.layer_rule({ match = { namespace = "hyprpicker" }, no_anim = true })
 hl.layer_rule({ match = { namespace = "selection" }, no_anim = true })
+
+-- Liquid glass from https://github.com/throughere/.dotfiles
+-- The plugin is missing until relogin after a Hyprland update, and its keys are
+-- an error then
+if hl.plugin.hyprliquid then
+	local function glass_rule(rule, glass)
+		rule.ignore_alpha = 0.02
+		rule["hyprliquid:effect"] = "liquid_glass"
+		rule["hyprliquid:highlight_style"] = 0
+		rule["hyprliquid:glass_dispersion"] = true
+		rule["hyprliquid:glass_ior"] = 1.5
+		rule["hyprliquid:glass_ior_r"] = 1.36
+		rule["hyprliquid:glass_ior_g"] = 1.5
+		rule["hyprliquid:glass_ior_b"] = 1.64
+		rule["hyprliquid:vdf_map_mode"] = 1
+		rule["hyprliquid:vdf_map_update_policy"] = "always"
+		for key, value in pairs(glass) do
+			rule["hyprliquid:" .. key] = value
+		end
+		hl.layer_rule(rule)
+	end
+
+	glass_rule({
+		name = "panel-glass",
+		match = { namespace = "^(rofi|wayle-osd|wayle-notification-popup)$" },
+		blur = true,
+	}, {
+		corner_radius = 30,
+		glass_thickness = 40,
+		z_radius = 16,
+		brightness = 0.38,
+	})
+
+	-- Blurring only the popups keeps the bar itself clear
+	glass_rule({
+		name = "wayle-bar-glass",
+		match = { namespace = "^(wayle-bar-.*)$" },
+		blur_popups = true,
+	}, {
+		corner_radius = 23,
+		glass_thickness = 24,
+		z_radius = 10,
+		brightness = 0.5,
+		tint_color = "rgba(4141411e)",
+	})
+end
 
 -- Workspace rules
 hl.workspace_rule({ workspace = "1", layout = "scrolling" })

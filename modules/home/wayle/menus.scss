@@ -1,0 +1,579 @@
+$panel-radius: 30px;
+$card-radius: 18px;
+$panel-fill: rgba(255, 255, 255, 0.03);
+$panel-rim:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.35),
+    inset 0 -1px 0 0 rgba(255, 255, 255, 0.2),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+$panel-shadow: 0 5px 15px rgba(0, 0, 0, 0.35);
+
+popover.dropdown,
+popover.systray-menu,
+.notification-popup-card,
+.osd {
+    --bg-surface: transparent;
+    --bg-elevated: rgba(255, 255, 255, 0.09);
+    --bg-overlay: rgba(255, 255, 255, 0.12);
+    --bg-hover: rgba(255, 255, 255, 0.16);
+    --bg-active: rgba(255, 255, 255, 0.2);
+    --border-default: transparent;
+    --border-strong: transparent;
+    --border-subtle: rgba(255, 255, 255, 0.09);
+    --fg-default: #ffffff;
+    --fg-muted: rgba(255, 255, 255, 0.8);
+    --fg-subtle: rgba(255, 255, 255, 0.55);
+    --fg-on-accent: #1e1e2e;
+    --rounding-element: 12px;
+    --rounding-container: #{$card-radius};
+}
+
+popover.dropdown > contents,
+popover.systray-menu > contents {
+    margin-top: 4px;
+}
+
+popover.dropdown > contents .dropdown,
+popover.systray-menu > contents,
+popover.systray-menu popover.menu > contents,
+.notification-popup-card,
+.osd {
+    border: none;
+    border-radius: $panel-radius;
+    background-color: $panel-fill;
+    box-shadow: $panel-rim, $panel-shadow;
+}
+
+popover.dropdown {
+    .dropdown-header,
+    .media-header {
+        margin: 0;
+        padding: 18px 18px 6px 22px;
+        border: none;
+        background-color: transparent;
+    }
+
+    .dropdown-title image {
+        margin: 0;
+        -gtk-icon-size: 0;
+    }
+
+    .dropdown-title label,
+    .media-header .media-header-title {
+        font-size: 20px;
+        font-weight: 700;
+    }
+
+    .dropdown-content {
+        padding: 8px 12px 12px;
+
+        .section-label {
+            margin: 14px 10px 6px;
+            font-size: 14px;
+            font-weight: 600;
+            text-transform: none;
+        }
+    }
+
+    .card,
+    .audio-devices,
+    .audio-app-list,
+    .bluetooth-device-list,
+    .network-connections-group,
+    .notification-dropdown-group,
+    .notification-dropdown-group-header,
+    .notification-dropdown-dnd-row,
+    .cal-grid-wrap {
+        border-radius: $card-radius;
+    }
+
+    .network-item,
+    .bluetooth-device {
+        &:first-child {
+            border-top-left-radius: $card-radius;
+            border-top-right-radius: $card-radius;
+        }
+
+        &:last-child {
+            border-bottom-left-radius: $card-radius;
+            border-bottom-right-radius: $card-radius;
+        }
+    }
+
+    .network-connection-card,
+    .network-item,
+    .bluetooth-device,
+    .audio-device,
+    .audio-app-item {
+        padding: 10px 12px;
+    }
+
+    .network-connection-icon image {
+        margin: 9px;
+        -gtk-icon-size: 22px;
+    }
+
+    .audio-device-chevron {
+        -gtk-icon-size: 13px;
+    }
+
+    .network-connection-status,
+    .bluetooth-device-status {
+        margin-right: 0;
+        font-size: 13px;
+        font-weight: 500;
+    }
+
+    switch {
+        min-width: 50px;
+        min-height: 30px;
+        border-radius: 15px;
+
+        slider {
+            min-width: 26px;
+            min-height: 26px;
+            margin: 2px;
+            border-radius: 13px;
+            background-color: #ffffff;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
+        }
+    }
+
+    button.ghost-icon,
+    button.picker-back,
+    button.cal-nav-btn,
+    button.network-password-close,
+    button.audio-mute-btn {
+        min-width: 30px;
+        min-height: 30px;
+        border-radius: 15px;
+        background-color: var(--bg-overlay);
+        color: #ffffff;
+
+        &:hover {
+            background-color: var(--bg-active);
+        }
+
+        image {
+            margin: 0;
+            color: #ffffff;
+            -gtk-icon-size: 17px;
+        }
+    }
+
+    button.audio-mute-btn.muted {
+        background-color: #ffffff;
+
+        image {
+            color: var(--red);
+        }
+    }
+
+    .network-connection-icon,
+    .bluetooth-device-icon,
+    .audio-device-icon,
+    .audio-app-icon,
+    .audio-device-option-icon,
+    .media-source-option-icon,
+    .notification-dropdown-item-icon,
+    .notification-dropdown-group-icon {
+        border-radius: 999px;
+
+        image {
+            color: #ffffff;
+        }
+    }
+
+    .network-connection-icon.ethernet,
+    .network-connection-icon.wifi,
+    .bluetooth-device-icon.connected,
+    .audio-device-option.selected .audio-device-option-icon,
+    .media-source-option.selected .media-source-option-icon {
+        background-color: #ffffff;
+
+        image {
+            color: #1c1c1e;
+        }
+    }
+
+    .audio-volume-slider,
+    .audio-app-scale {
+        trough {
+            min-height: 22px;
+            border-radius: 11px;
+            background-color: var(--bg-overlay);
+
+            highlight {
+                border-radius: 11px;
+                background-color: #ffffff;
+            }
+
+            slider {
+                min-width: 22px;
+                min-height: 22px;
+                margin: 0;
+                opacity: 1;
+                background-color: #ffffff;
+                box-shadow: 0 0 4px rgba(0, 0, 0, 0.3);
+            }
+        }
+    }
+
+    .audio-device-label {
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--fg-subtle);
+        text-transform: none;
+    }
+
+    .audio-device-list .audio-device-option,
+    .media-source-list .media-source-option {
+        border-radius: $card-radius;
+
+        .audio-device-option-content,
+        .media-source-option-content {
+            padding: 6px 12px;
+        }
+
+        .audio-device-option-icon,
+        .media-source-option-icon {
+            border-radius: 999px;
+        }
+
+        .audio-device-option-check,
+        .media-source-option-check {
+            color: #ffffff;
+        }
+    }
+
+    .picker-title {
+        font-size: 16px;
+    }
+
+    .cal-section {
+        border: none;
+    }
+
+    .cal-grid-wrap {
+        padding: 6px 10px 12px;
+    }
+
+    label.cal-weekday {
+        padding: 8px 0;
+        font-size: 13px;
+
+        &.weekend {
+            color: var(--fg-subtle);
+            opacity: 1;
+        }
+    }
+
+    label.cal-day {
+        min-width: 36px;
+        min-height: 36px;
+        margin: 0 3px;
+        padding: 0;
+        border-radius: 18px;
+        color: #ffffff;
+
+        &.weekend:not(.other):not(.today) {
+            color: var(--fg-subtle);
+        }
+
+        &.other {
+            color: rgba(255, 255, 255, 0.25);
+        }
+
+        &.today {
+            color: var(--fg-on-accent);
+        }
+
+        &.selected:not(.today) {
+            background-color: var(--bg-active);
+            color: #ffffff;
+        }
+    }
+
+    button.cal-nav-btn.cal-today-btn {
+        padding: 0 14px;
+    }
+
+    label.clock-separator {
+        animation: none;
+    }
+
+    .media-artwork {
+        min-height: 210px;
+        margin: 8px 12px 0;
+        border-radius: $card-radius;
+        background-color: var(--bg-elevated);
+        box-shadow: none;
+    }
+
+    .media-artwork-placeholder {
+        background-color: transparent;
+
+        image.media-artwork-placeholder-icon {
+            color: var(--fg-subtle);
+        }
+    }
+
+    .media-info {
+        padding: 14px 22px 8px;
+
+        .media-title {
+            font-size: 18px;
+        }
+
+        .media-artist,
+        .media-album {
+            margin: 4px 0 0;
+            color: var(--fg-subtle);
+        }
+    }
+
+    scale.media-seek-slider trough {
+        min-height: 7px;
+        background-color: var(--bg-active);
+
+        highlight {
+            min-height: 7px;
+            background-color: #ffffff;
+        }
+
+        slider {
+            opacity: 0;
+        }
+    }
+
+    button.media-control {
+        margin-bottom: 0;
+        color: #ffffff;
+
+        &:hover {
+            background-color: var(--bg-overlay);
+        }
+
+        image {
+            margin: 10px;
+            -gtk-icon-size: 28px;
+        }
+
+        &.main {
+            background-color: transparent;
+            color: #ffffff;
+
+            &:hover {
+                background-color: var(--bg-overlay);
+            }
+
+            image {
+                margin: 10px;
+                -gtk-icon-size: 38px;
+            }
+        }
+
+        &.secondary {
+            color: var(--fg-subtle);
+
+            image {
+                margin: 8px;
+                -gtk-icon-size: 19px;
+            }
+
+            &.active {
+                color: var(--accent);
+            }
+        }
+    }
+
+    .notification-dropdown-dnd-row {
+        margin: 8px 12px 0;
+    }
+
+    .notification-dropdown-groups {
+        margin: 0;
+    }
+
+    .notification-dropdown-item-icon:not(.file-icon) {
+        background-color: var(--bg-overlay);
+    }
+
+    .notification-dropdown-scroll {
+        margin: 10px 0 0;
+        min-height: 150px;
+    }
+
+    button.notification-dropdown-item-dismiss {
+        min-width: 24px;
+        min-height: 24px;
+        border-radius: 12px;
+
+        > image {
+            margin: 0;
+            -gtk-icon-size: 13px;
+        }
+    }
+
+    button.notification-dropdown-clear-all {
+        min-height: 30px;
+        border-radius: 15px;
+        background-color: var(--bg-overlay);
+        color: #ffffff;
+
+        > box,
+        > label {
+            margin: 0 12px;
+        }
+
+        &:hover {
+            background-color: var(--bg-active);
+        }
+    }
+}
+
+popover.systray-menu > contents,
+popover.systray-menu popover.menu > contents {
+    padding: 8px;
+
+    modelbutton {
+        padding: 7px 12px;
+        border-radius: $card-radius;
+
+        &:hover {
+            background-color: var(--bg-hover);
+        }
+
+        image {
+            color: #ffffff;
+        }
+
+        check,
+        radio,
+        &:hover check,
+        &:hover radio {
+            border: none;
+            background-color: transparent;
+
+            &:checked {
+                background-color: transparent;
+                color: #ffffff;
+                -gtk-icon-source: -gtk-icontheme("ios-check-symbolic");
+                -gtk-icon-size: 16px;
+            }
+        }
+
+        arrow {
+            color: var(--fg-subtle);
+            -gtk-icon-source: -gtk-icontheme("ios-chevron-right-symbolic");
+            -gtk-icon-size: 12px;
+        }
+    }
+
+    separator {
+        margin: 6px 12px;
+    }
+}
+
+.notification-popup-card {
+    .notification-popup-content {
+        padding: 14px 18px 14px 14px;
+        border-spacing: 12px;
+    }
+
+    .notification-popup-icon:not(.file-icon) {
+        border-radius: 999px;
+        background-color: var(--bg-overlay);
+
+        image {
+            color: #ffffff;
+        }
+    }
+
+    .notification-popup-icon.file-icon image {
+        border-radius: 12px;
+    }
+
+    &.critical .notification-popup-icon image {
+        color: var(--red);
+    }
+
+    .notification-popup-title {
+        font-size: 16px;
+        font-weight: 700;
+    }
+
+    .notification-popup-close {
+        padding: 5px;
+        border-radius: 999px;
+        background-color: var(--bg-overlay);
+
+        &:hover {
+            background-color: var(--bg-active);
+        }
+
+        image {
+            color: #ffffff;
+            -gtk-icon-size: 13px;
+        }
+    }
+
+    .notification-popup-actions {
+        padding: 0 14px 14px;
+        border: none;
+    }
+
+    .notification-popup-action-row + .notification-popup-action-row {
+        margin-top: 8px;
+        border: none;
+    }
+
+    .notification-popup-action-btn {
+        padding: 8px 14px;
+        border: none;
+        border-radius: 999px;
+        background-color: var(--bg-overlay);
+        color: #ffffff;
+        font-weight: 600;
+
+        &:hover {
+            background-color: var(--bg-active);
+        }
+    }
+
+    .notification-popup-action-btn + .notification-popup-action-btn {
+        margin-left: 8px;
+    }
+}
+
+.osd {
+    padding: 16px 20px 18px;
+
+    image.osd-icon {
+        color: #ffffff;
+    }
+
+    label.osd-label,
+    label.osd-value {
+        color: #ffffff;
+        font-weight: 600;
+    }
+
+    progressbar.osd-bar {
+        margin-top: 12px;
+
+        trough,
+        trough progress {
+            min-height: 10px;
+            border: none;
+            border-radius: 5px;
+        }
+
+        trough {
+            background-color: var(--bg-active);
+
+            progress {
+                background-color: #ffffff;
+            }
+        }
+    }
+}

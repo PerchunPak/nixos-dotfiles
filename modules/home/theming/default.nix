@@ -4,18 +4,17 @@
     morewaita-icon-theme
   ];
 
-  catppuccin = {
-    qt5ct = {
-      enable = nixosConfig.my.gui.enable;
-      flavor = "macchiato";
-    };
-    kvantum.enable = false;
-  };
+  catppuccin.kvantum.enable = false;
 
   qt = {
     enable = nixosConfig.my.gui.enable;
     platformTheme.name = "qtct";
-    style.name = "darkly";
+    style.name = "kvantum";
+    kvantum = {
+      enable = nixosConfig.my.gui.enable;
+      themes = [ pkgs.my.glass-kvantum ];
+      settings.General.theme = "Glass";
+    };
 
     qt5ctSettings = {
       Appearance.icon_theme = "MoreWaita";

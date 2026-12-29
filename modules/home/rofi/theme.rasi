@@ -1,83 +1,103 @@
-// change on the text.
+// From https://github.com/throughere/.dotfiles
+// The glass itself is drawn by hyprliquid, see the Hyprland layer rules.
 * {
-    base:     #1e1e2e;
-    mantle:   #181825;
-    surface0: #313244;
-    surface1: #45475a;
-    text:     #cdd6f4;
-    subtext:  #a6adc8;
-    overlay:  #6c7086;
-    blue:     #89b4fa;
-    mauve:    #cba6f7;
-
-    width: 980;
-    font: "MesloLGS Nerd Font 16";
-
+    font: "Inter SemiBold 12";
     background-color: transparent;
-    text-color:       @text;
+    text-color: #ffffff;
 }
 
 window {
-    location: center;
-    anchor:   center;
-    // Same treatment as a hyprland window: 2px accent border, 6px radius.
-    border:        2px;
-    border-radius: 6px;
-    border-color:  @blue;
-    padding:       18px;
-    // 0.7 alpha to match alacritty.
-    background-color: #1e1e2eB3;
+    location: north;
+    anchor: north;
+    y-offset: 16%;
+    width: 680px;
 }
 
 mainbox {
-    // message is where rofi-calc shows the live result.
-    children: [inputbar, message, listview, mode-switcher];
-    spacing:  14px;
+    children: [ inputbar, panel ];
+    spacing: 10px;
 }
 
 inputbar {
-    children: [prompt, entry];
-    spacing:  10px;
-    padding:  0px;
+    children: [ icon-search, entry ];
+    padding: 17px 24px 17px 28px;
+    spacing: 18px;
+    border: 1px;
+    border-color: #ffffff1f;
+    border-radius: 32px;
+    background-color: #ffffff08;
 }
 
-prompt {
-    background-color: @blue;
-    text-color:       @base;
-    padding:          8px 14px;
-    border-radius:    6px;
+icon-search {
+    expand: false;
+    size: 24px;
+    vertical-align: 0.5;
 }
 
 entry {
-    padding:          8px 12px;
-    background-color: @mantle;
-    border-radius:    6px;
-    text-color:       @text;
-    placeholder:      "Search";
-    placeholder-color: @overlay;
+    font: "Inter SemiBold 17";
+    vertical-align: 0.5;
+    placeholder: "Search";
+    placeholder-color: #ffffff8c;
+    cursor-color: #cba6f7;
+    cursor-width: 2px;
+    cursor: text;
+}
+
+prompt {
+    vertical-align: 0.5;
+    text-color: #ffffff8c;
+}
+
+panel {
+    children: [ mode-switcher, message, listview ];
+    padding: 12px;
+    spacing: 12px;
+    border: 1px;
+    border-color: #ffffff1f;
+    border-radius: 30px;
+    background-color: #ffffff08;
+}
+
+message {
+    padding: 7px 14px;
+}
+
+textbox {
+    font: "Inter Bold 15";
 }
 
 listview {
-    spacing:   4px;
-    padding:   0px;
-    columns:   1;
-    lines:     10;
-    scrollbar: false;
-    // true, so filtering does not shrink the window a row at a time as you
-    // type -- the list always reserves `lines` rows.
+    lines: 8;
+    columns: 1;
+    spacing: 2px;
     fixed-height: true;
+    scrollbar: false;
 }
 
 element {
-    padding:       8px 12px;
-    spacing:       12px;
-    border-radius: 6px;
-    text-color:    @subtext;
+    padding: 8px 12px;
+    spacing: 14px;
+    border-radius: 18px;
+    cursor: pointer;
 }
 
 element selected {
-    background-color: @surface0;
-    text-color:       @blue;
+    background-color: #ffffff29;
+}
+
+element-icon {
+    size: 32px;
+    vertical-align: 0.5;
+    cursor: inherit;
+}
+
+element-text {
+    font: "Inter Medium 12";
+    vertical-align: 0.5;
+    highlight: bold;
+    text-color: inherit;
+    cursor: inherit;
 }
 
 element urgent {
@@ -85,48 +105,50 @@ element urgent {
 }
 
 element active {
-    text-color: @mauve;
-}
-
-element-icon {
-    size:             28px;
-    background-color: transparent;
-    vertical-align:   0.5;
-}
-
-element-text {
-    background-color: transparent;
-    text-color:       inherit;
-    vertical-align:   0.5;
-    // make the matched substring obvious while typing
-    highlight:        bold #cba6f7;
+    text-color: #cba6f7;
 }
 
 mode-switcher {
-    spacing: 8px;
+    expand: false;
+    padding: 3px;
+    border-radius: 18px;
+    background-color: #ffffff17;
 }
 
 button {
-    // Buttons are equal width, so the longest label decides whether any of
-    // them truncate. A smaller face keeps every name whole. Set here, not on
-    // mode-switcher: font does not cascade to the button children.
-    font:          "MesloLGS Nerd Font 12";
-    padding:       6px 8px;
-    border-radius: 6px;
-    text-color:    @overlay;
+    font: "Inter SemiBold 10.5";
+    padding: 7px 4px;
+    border-radius: 15px;
+    vertical-align: 0.5;
+    horizontal-align: 0.5;
+    text-color: #ffffffb3;
+    cursor: pointer;
 }
 
 button selected {
-    background-color: @surface0;
-    text-color:       @mauve;
+    background-color: #ffffff29;
+    text-color: #ffffff;
 }
 
-message {
-    padding:          8px 12px;
-    border-radius:    6px;
-    background-color: @mantle;
+error-message {
+    expand: false;
+    padding: 22px 24px;
+    border: 1px;
+    border-color: #ffffff1f;
+    border-radius: 30px;
+    background-color: #ffffff08;
 }
 
-textbox {
-    text-color: @subtext;
+@media (enabled: DMENU) {
+    listview {
+        lines: 9;
+    }
+
+    inputbar {
+        children: [ icon-search, entry, prompt ];
+    }
+
+    panel {
+        children: [ message, listview ];
+    }
 }
