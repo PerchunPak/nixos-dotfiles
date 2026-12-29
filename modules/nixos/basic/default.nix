@@ -68,7 +68,9 @@
   ];
 
   nix.package = pkgs.nixVersions.latest;
-  boot.kernelPackages = pkgs.linuxPackages_latest;
+  # All disk access froze on 7.4.0 on 2026-12-29, the cause is unknown. Go back to
+  # linuxPackages_latest once 7.4 has a few stable releases
+  boot.kernelPackages = pkgs.linuxPackages_7_3;
 
   # https://nixos.wiki/wiki/FAQ/When_do_I_update_stateVersion
   system.stateVersion = "23.11";
