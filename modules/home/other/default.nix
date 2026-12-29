@@ -76,7 +76,6 @@
       (lib.mkIf nixosConfig.my.gui.enable [
         (mpv.override { youtubeSupport = false; })
         actual-client
-        cosmic-files
         dbeaver-bin
         hyprshutdown
         kdePackages.kate

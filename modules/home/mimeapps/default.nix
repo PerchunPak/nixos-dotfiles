@@ -210,7 +210,7 @@
       "image/x-win-bitmap" = "org.gnome.Loupe.desktop";
       "image/x-xbitmap" = "org.gnome.Loupe.desktop";
       "image/x-xpixmap" = "org.gnome.Loupe.desktop";
-      "inode/directory" = "com.system76.CosmicFiles.desktop";
+      "inode/directory" = "org.kde.dolphin.desktop";
       "text/plain" = "org.neovim.nvim.desktop";
       "text/x-c++hdr" = "org.neovim.nvim.desktop";
       "text/x-makefile" = "org.neovim.nvim.desktop";

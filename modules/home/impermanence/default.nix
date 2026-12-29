@@ -20,6 +20,7 @@
         ".local/share/DBeaverData"
         ".local/share/Steam"
         ".local/share/docker"
+        ".local/share/dolphin"
         ".local/share/flatpak"
         ".local/state/wireplumber"
         ".rustup"

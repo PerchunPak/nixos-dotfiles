@@ -142,7 +142,6 @@ let
     "com.gabm.satty" = "satty";
     "com.heroicgameslauncher.hgl" = "com.heroicgameslauncher.hgl";
     "com.obsproject.studio" = "com.obsproject.Studio";
-    "com.system76.cosmicfiles" = "com.system76.CosmicFiles";
     "com.t3tools.t3code" = "t3code";
     "com.vysp3r.protonplus" = "com.vysp3r.ProtonPlus";
     "com.wayle.settings" = "wayle-settings";
@@ -159,6 +158,7 @@ let
     "org.gnome.calculator" = "org.gnome.Calculator";
     "org.gnome.loupe" = "org.gnome.Loupe";
     "org.gnome.meld" = "org.gnome.Meld";
+    "org.kde.dolphin" = "org.kde.dolphin";
     "org.kde.kate" = "kate";
     "org.kde.kwrite" = "kwrite";
     "org.kde.partitionmanager" = "partitionmanager";

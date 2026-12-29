@@ -69,7 +69,13 @@ in
   # Apps built on KDE libraries take colors from a color scheme, not from the Qt
   # style. By default it is a light one, which is unreadable on the dark glass.
   environment = lib.mkIf config.my.gui.enable {
-    etc."xdg/kdeglobals".source = ini.generate "kdeglobals" { UiSettings.ColorScheme = "Glass"; };
+    etc."xdg/kdeglobals".source = ini.generate "kdeglobals" {
+      General = {
+        TerminalApplication = "zellij terminal";
+        TerminalService = "dev.zellij.Zellij.desktop";
+      };
+      UiSettings.ColorScheme = "Glass";
+    };
     pathsToLink = [ "/share/color-schemes" ];
     systemPackages = [
       (pkgs.runCommandLocal "glass-color-scheme" { } ''
