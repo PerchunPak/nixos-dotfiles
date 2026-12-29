@@ -38,7 +38,8 @@ merge it.
 6. **Stop at the gate:** Confirm on live GitHub that the PR is open, up to date
    with the base branch, mergeable, not draft/`WIP:`, auto-merge is off,
    required checks are green, and review bots/human requests are resolved. Stop
-   watching and hand off.
+   watching and hand off. In your final report, assume that the user did not
+   read your previous progress messages.
 
 ## Handoff and blockers
 

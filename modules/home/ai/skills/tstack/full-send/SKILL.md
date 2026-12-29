@@ -37,7 +37,8 @@ Only assume this autonomy when the user explicitly says "full send".
 6. **Merge:** When the merge gate passes, merge via the repo's normal method
    (never `--admin`). If a merge queue or auto-merge is used, wait until GitHub
    shows the PR as merged.
-7. **Report:** Share the PR link and decisions made.
+7. **Report:** Share the PR link and decisions made. In your final report,
+   assume that the user did not read your previous progress messages.
 
 ## Merge gate
 
