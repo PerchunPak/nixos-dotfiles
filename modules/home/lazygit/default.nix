@@ -28,5 +28,5 @@
       };
     };
   };
-  my.persistence.files = [ ".config/lazygit/state.yml" ];
+  my.persistence.directories = [ ".config/lazygit" ];
 }
