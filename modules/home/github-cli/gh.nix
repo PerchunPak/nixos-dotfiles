@@ -1,7 +1,6 @@
 {
   wlib,
   pkgs,
-  lib,
   ...
 }:
 {
@@ -10,7 +9,7 @@
   config = {
     package = pkgs.gh;
     runShell = [
-      "export GITHUB_TOKEN=\"$(${lib.getExe pkgs.rbw} get 'GitHub CLI token')\""
+      "export GITHUB_TOKEN=\"$(rbw get 'GitHub CLI token')\""
     ];
   };
 }
