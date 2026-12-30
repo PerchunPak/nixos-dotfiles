@@ -37,10 +37,9 @@ menubutton.bar-button > button.toggle .bar-button-label,
 .workspace .workspace-label,
 .workspace.occupied .workspace-label {
     color: #ffffff;
-    font-size: 19px;
+    font-size: 16px;
     font-weight: 600;
     text-shadow: $text-shadow;
-    transform: translateY(1px);
 }
 
 .clock .bar-button-label,
@@ -48,10 +47,18 @@ menubutton.bar-button > button.toggle .bar-button-label,
     font-feature-settings: "tnum";
 }
 
-menubutton.bar-button image,
-.systray-item image {
-    -gtk-icon-size: 26px;
+menubutton.bar-button > button.toggle image {
+    -gtk-icon-size: 22px;
     -gtk-icon-shadow: $text-shadow;
+}
+
+.systray-item image {
+    -gtk-icon-size: 23px;
+    -gtk-icon-shadow: $text-shadow;
+}
+
+.workspace .workspace-icon {
+    -gtk-icon-size: 22px;
 }
 
 menubutton.bar-button > button.toggle .icon-container image {
