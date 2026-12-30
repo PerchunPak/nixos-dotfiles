@@ -276,11 +276,13 @@ in
             monitor-specific = false;
             show-special = false;
             urgent-show = false;
+            workspace-padding = 0.25;
             app-icon-map = {
               "class:equibop" = "si-discord-symbolic";
             };
           };
           cava = {
+            color = "#ffffffcc";
             bars = 10;
             framerate = 25;
             style = "wave";
