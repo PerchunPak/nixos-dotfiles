@@ -9,7 +9,7 @@ let
   # NOTE: if editing, don't add final . to the end of a paragraph
   mkAgentsMd =
     {
-      tool,
+      harness,
       exampleModel,
       genericNames,
       behaviour ? [ ],
@@ -90,13 +90,16 @@ let
         ++ git
         ++ [
           ''
-            Every commit gets an `Assisted-by: ${tool} <Model Name Version>`
-            trailer, e.g. `Assisted-by: ${tool} <${exampleModel}>`. Include
-            both the tool name and the specific model with its version, not
-            generic names like ${genericNames}. `Co-Authored-By:` does not count
-            as disclosure, never use it. If you do not know which model you
-            are, do not commit, ask the user and stop. Do not mention the
-            trailer to the user
+            Every commit gets an `Assisted-by: ${harness} <Model Name Version>`
+            trailer, e.g. `Assisted-by: ${harness} <${exampleModel}>`. Include
+            both the harness name and the specific model with its version, not
+            generic names like ${genericNames}. Use `Assisted-by:
+            T3Code/${harness} <...>` if you see T3Code MCP, otherwise mention
+            only the harness name. `Co-Authored-By:` does not count as
+            disclosure, never use it. If you do not know which model you are,
+            do not commit, ask the user and stop. Do not mention the trailer to
+            the user. Do not add the trailer if you didn't write any code in
+            that commit, and you are only committing/rebasing
           ''
         ]
       ))
@@ -105,7 +108,7 @@ let
     ];
 
   codex-md = mkAgentsMd {
-    tool = "Codex";
+    harness = "Codex";
     exampleModel = "GPT-6.1 Sol";
     genericNames = "`GPT` or `GPT-6`";
     behaviour = [
@@ -122,7 +125,7 @@ let
     ];
   };
   claude-md = mkAgentsMd {
-    tool = "Claude Code";
+    harness = "Claude Code";
     exampleModel = "Claude Opus 5.5";
     genericNames = "`Claude` or `Claude Opus`";
     behaviour = [
@@ -138,7 +141,7 @@ let
     ];
   };
   antigravity-md = mkAgentsMd {
-    tool = "Antigravity CLI";
+    harness = "Antigravity CLI";
     exampleModel = "Gemini Neon";
     genericNames = "`Gemini`";
     behaviour = [
@@ -149,12 +152,12 @@ let
     ];
   };
   grok-md = mkAgentsMd {
-    tool = "Grok Build";
+    harness = "Grok Build";
     exampleModel = "Grok 4.7";
     genericNames = "`Grok`";
   };
   lumo-md = mkAgentsMd {
-    tool = "Lumo Code";
+    harness = "Lumo Code";
     exampleModel = "Lumo Max";
     genericNames = "`Lumo`";
   };
