@@ -7,9 +7,8 @@
 }
 
 window {
-    location: north;
-    anchor: north;
-    y-offset: 16%;
+    location: center;
+    anchor: center;
     width: 680px;
 }
 
