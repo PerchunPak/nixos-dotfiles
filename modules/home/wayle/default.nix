@@ -276,7 +276,7 @@ in
             monitor-specific = false;
             show-special = false;
             urgent-show = false;
-            workspace-padding = 0.25;
+            workspace-padding = 0.3;
             app-icon-map = {
               "class:equibop" = "si-discord-symbolic";
             };
