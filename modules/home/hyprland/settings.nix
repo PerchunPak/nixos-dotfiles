@@ -75,6 +75,8 @@ in
         spawn-btop-workspace
         lock-screen-actions
         ;
+      inherit (pkgs) hyprland;
+      inherit (pkgs.my) hyprliquid;
       econom_internet_traffic = nixosConfig.my.economInternetTraffic;
     };
 

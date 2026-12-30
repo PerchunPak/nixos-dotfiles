@@ -350,8 +350,25 @@ hl.layer_rule({ match = { namespace = "hyprpicker" }, no_anim = true })
 hl.layer_rule({ match = { namespace = "selection" }, no_anim = true })
 
 -- Liquid glass from https://github.com/throughere/.dotfiles
--- The plugin is missing until relogin after a Hyprland update, and its keys are
--- an error then
+-- The plugin only loads into the Hyprland it was built for. After an update the
+-- old Hyprland runs until relogin, so keep the plugin it has already loaded
+local function hyprliquid_path()
+	local file = assert(io.open("/proc/self/maps"))
+	local maps = file:read("*a")
+	file:close()
+
+	if maps:find("@hyprland@/", 1, true) then
+		return "@hyprliquid@/lib/libhyprliquid.so"
+	end
+	return maps:match("/nix/store/[^/%s]+/lib/libhyprliquid%.so")
+end
+
+local hyprliquid = hyprliquid_path()
+if hyprliquid then
+	hl.plugin.load(hyprliquid)
+end
+
+-- The plugin's keys are an error while it is not loaded
 if hl.plugin.hyprliquid then
 	local function glass_rule(rule, glass)
 		rule.ignore_alpha = 0.02
