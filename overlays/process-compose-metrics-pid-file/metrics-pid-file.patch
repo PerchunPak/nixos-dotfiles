@@ -1,0 +1,460 @@
+diff --git a/src/app/metrics_pid_file.go b/src/app/metrics_pid_file.go
+new file mode 100644
+index 0000000..92d5318
+--- /dev/null
++++ b/src/app/metrics_pid_file.go
+@@ -0,0 +1,169 @@
++package app
++
++import (
++	"bytes"
++	"context"
++	"errors"
++	"fmt"
++	"os"
++	"path/filepath"
++	"strconv"
++	"strings"
++	"syscall"
++	"time"
++
++	puproc "github.com/shirou/gopsutil/v4/process"
++)
++
++// metricsPidFileSlack is how much later than the PID file the process may
++// appear to start. The kernel reports the start time relative to boot, so
++// a clock correction after the file was written shifts it.
++const metricsPidFileSlack = 10 * time.Second
++
++// pidFileTarget is the process that metrics_pid_file named in the last poll.
++type pidFileTarget struct {
++	proc        *puproc.Process
++	startTicks  uint64
++	descendants map[int32]*puproc.Process
++}
++
++// getPidFileResourceUsage returns the PSS and the CPU usage of the process that
++// metrics_pid_file names. PSS splits the shared pages between the processes
++// that map them, so it does not count the memory of a forked process twice.
++// ok is false if the file does not name a live process.
++func (p *Process) getPidFileResourceUsage() (mem int64, cpu float64, ok bool) {
++	if p.procConf.MetricsPidFile == "" {
++		return 0, 0, false
++	}
++	proc := p.findPidFileProc()
++	if proc == nil {
++		return 0, 0, false
++	}
++	mem, err := readPss(proc.Pid)
++	if errors.Is(err, os.ErrNotExist) || errors.Is(err, syscall.ESRCH) {
++		return 0, 0, false
++	}
++	cpu = getCpuPercent(proc)
++
++	if p.withRecursiveMetrics && p.processTree != nil {
++		for _, child := range p.getPidFileDescendants(proc.Pid) {
++			if childMem, err := readPss(child.Pid); err == nil && mem >= 0 {
++				mem += childMem
++			}
++			if childCpu := getCpuPercent(child); childCpu >= 0 && cpu >= 0 {
++				cpu += childCpu
++			}
++		}
++	}
++	return mem, cpu, true
++}
++
++// findPidFileProc returns the live process that metrics_pid_file names, or nil.
++// It returns the same object while the process stays the same, because the
++// object holds the CPU history.
++func (p *Process) findPidFileProc() *puproc.Process {
++	path := p.procConf.MetricsPidFile
++	if !filepath.IsAbs(path) {
++		path = filepath.Join(p.procConf.WorkingDir, path)
++	}
++	info, err := os.Stat(path)
++	if err != nil || !info.Mode().IsRegular() {
++		return nil
++	}
++	content, err := os.ReadFile(path)
++	if err != nil {
++		return nil
++	}
++	parsed, err := strconv.ParseUint(strings.TrimSpace(string(content)), 10, 31)
++	if err != nil || parsed == 0 {
++		return nil
++	}
++	pid := int32(parsed)
++	startTicks, err := readStartTicks(pid)
++	if err != nil {
++		return nil
++	}
++	target := &p.pidFileTarget
++	if target.proc != nil && target.proc.Pid == pid && target.startTicks == startTicks {
++		return target.proc
++	}
++
++	proc, err := puproc.NewProcess(pid)
++	if err != nil {
++		return nil
++	}
++	created, err := proc.CreateTime()
++	if err != nil {
++		return nil
++	}
++	// The file is stale if its PID belongs to a process that started later.
++	if time.UnixMilli(created).After(info.ModTime().Add(metricsPidFileSlack)) {
++		return nil
++	}
++	*target = pidFileTarget{proc: proc, startTicks: startTicks}
++	return proc
++}
++
++// getPidFileDescendants returns the descendants of pid, with CPU histories that
++// belong to this entry. All entries share the objects in the process tree, and
++// the entry that forked pid measures the same descendants. Each measurement
++// resets the CPU history.
++func (p *Process) getPidFileDescendants(pid int32) map[int32]*puproc.Process {
++	descendants := make(map[int32]*puproc.Process)
++	for _, proc := range p.processTree.GetDescendants(pid) {
++		if known, ok := p.pidFileTarget.descendants[proc.Pid]; ok {
++			descendants[proc.Pid] = known
++		} else {
++			descendants[proc.Pid] = &puproc.Process{Pid: proc.Pid}
++		}
++	}
++	p.pidFileTarget.descendants = descendants
++	return descendants
++}
++
++// getCpuPercent returns the CPU usage since the last call, or -1 if unknown.
++func getCpuPercent(proc *puproc.Process) float64 {
++	percent, err := proc.PercentWithContext(context.Background(), 0)
++	if err != nil {
++		return -1
++	}
++	return percent
++}
++
++// readStartTicks returns when a process started, in clock ticks since boot.
++// Unlike the time of day, this value never changes, so together with the PID it
++// identifies the process.
++func readStartTicks(pid int32) (uint64, error) {
++	stat, err := os.ReadFile(fmt.Sprintf("/proc/%d/stat", pid))
++	if err != nil {
++		return 0, err
++	}
++	// The second field is the command in parentheses. It can contain spaces
++	// and parentheses, so count the fields from the last one.
++	fields := strings.Fields(string(stat[bytes.LastIndexByte(stat, ')')+1:]))
++	if len(fields) < 20 {
++		return 0, fmt.Errorf("unexpected format of /proc/%d/stat", pid)
++	}
++	return strconv.ParseUint(fields[19], 10, 64)
++}
++
++// readPss returns the proportional set size of a process in bytes, or -1 and
++// an error. The error is ESRCH for a zombie.
++func readPss(pid int32) (int64, error) {
++	path := fmt.Sprintf("/proc/%d/smaps_rollup", pid)
++	rollup, err := os.ReadFile(path)
++	if err != nil {
++		return -1, err
++	}
++	for line := range strings.Lines(string(rollup)) {
++		if value, found := strings.CutPrefix(line, "Pss:"); found {
++			value = strings.TrimSuffix(strings.TrimSpace(value), " kB")
++			kib, err := strconv.ParseInt(value, 10, 64)
++			if err != nil {
++				return -1, err
++			}
++			return kib * 1024, nil
++		}
++	}
++	return -1, fmt.Errorf("no Pss in %s", path)
++}
+diff --git a/src/app/metrics_pid_file_test.go b/src/app/metrics_pid_file_test.go
+new file mode 100644
+index 0000000..33094b8
+--- /dev/null
++++ b/src/app/metrics_pid_file_test.go
+@@ -0,0 +1,225 @@
++//go:build linux
++
++package app
++
++import (
++	"fmt"
++	"os"
++	"os/exec"
++	"path/filepath"
++	"syscall"
++	"testing"
++	"time"
++
++	"github.com/f1bonacc1/process-compose/src/templater"
++	"github.com/f1bonacc1/process-compose/src/types"
++	puproc "github.com/shirou/gopsutil/v4/process"
++)
++
++// startScript starts a shell script, waits until it prints a line and returns
++// its PID. The cleanup also kills the children of the script.
++func startScript(t *testing.T, script string) int32 {
++	t.Helper()
++	cmd := exec.Command("sh", "-c", script)
++	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
++	if _, err := cmd.StdinPipe(); err != nil {
++		t.Fatal(err)
++	}
++	stdout, err := cmd.StdoutPipe()
++	if err != nil {
++		t.Fatal(err)
++	}
++	if err := cmd.Start(); err != nil {
++		t.Fatal(err)
++	}
++	t.Cleanup(func() {
++		_ = syscall.Kill(-cmd.Process.Pid, syscall.SIGKILL)
++		_ = cmd.Wait()
++	})
++	if _, err := stdout.Read(make([]byte, 1)); err != nil {
++		t.Fatal(err)
++	}
++	return int32(cmd.Process.Pid)
++}
++
++func eventually(t *testing.T, what string, check func() bool) {
++	t.Helper()
++	for deadline := time.Now().Add(10 * time.Second); time.Now().Before(deadline); time.Sleep(20 * time.Millisecond) {
++		if check() {
++			return
++		}
++	}
++	t.Errorf("never happened: %s", what)
++}
++
++// isPssOf compares mem with the PSS that gopsutil adds up from smaps. Another
++// process that maps the same libraries can start or exit between the two
++// reads, so call it through eventually.
++func isPssOf(t *testing.T, mem int64, pids ...int32) bool {
++	t.Helper()
++	var want int64
++	for _, pid := range pids {
++		maps, err := (&puproc.Process{Pid: pid}).MemoryMaps(true)
++		if err != nil {
++			t.Fatal(err)
++		}
++		want += int64((*maps)[0].Pss) * 1024
++	}
++	return mem > want*9/10 && mem < want*11/10
++}
++
++// newPidFileProcess returns an entry whose launched process is the test itself.
++func newPidFileProcess(t *testing.T, dir string, opts ...ProcOpts) *Process {
++	t.Helper()
++	p := NewProcess(append([]ProcOpts{
++		withProcConf(&types.ProcessConfig{
++			Name:           "stub",
++			WorkingDir:     dir,
++			MetricsPidFile: "service.pid",
++		}),
++		withProcState(&types.ProcessState{Pid: os.Getpid()}),
++	}, opts...)...)
++	var err error
++	if p.metricsProc, err = puproc.NewProcess(int32(os.Getpid())); err != nil {
++		t.Fatal(err)
++	}
++	return p
++}
++
++func writePidFile(t *testing.T, dir, content string) {
++	t.Helper()
++	if err := os.WriteFile(filepath.Join(dir, "service.pid"), []byte(content), 0o600); err != nil {
++		t.Fatal(err)
++	}
++}
++
++func backdatePidFile(t *testing.T, dir string) {
++	t.Helper()
++	mtime := time.Now().Add(-time.Hour)
++	if err := os.Chtimes(filepath.Join(dir, "service.pid"), mtime, mtime); err != nil {
++		t.Fatal(err)
++	}
++}
++
++func TestMetricsPidFile_MeasuresNamedProcess(t *testing.T) {
++	dir := t.TempDir()
++	p := newPidFileProcess(t, dir)
++
++	// Both scripts map the same files, so their PSS is well below their RSS.
++	idle := startScript(t, "echo; read _")
++	busy := startScript(t, "echo; while :; do :; done")
++
++	writePidFile(t, dir, fmt.Sprintf(" \n%d\n", idle))
++	eventually(t, "memory is the PSS of the first process", func() bool {
++		mem, _ := p.getResourceUsage()
++		return isPssOf(t, mem, idle)
++	})
++
++	writePidFile(t, dir, fmt.Sprint(busy))
++	eventually(t, "memory and CPU are those of the second process", func() bool {
++		mem, cpu := p.getResourceUsage()
++		return cpu > 0 && isPssOf(t, mem, busy)
++	})
++}
++
++func TestMetricsPidFile_RecycledPid(t *testing.T) {
++	dir := t.TempDir()
++	p := newPidFileProcess(t, dir)
++	writePidFile(t, dir, fmt.Sprint(startScript(t, "echo; read _")))
++	proc := p.findPidFileProc()
++	if proc == nil {
++		t.Fatal("did not find the process")
++	}
++
++	// A clock correction moves the start time relative to the file. It must
++	// not matter for a process that passed the check before.
++	backdatePidFile(t, dir)
++	if p.findPidFileProc() != proc {
++		t.Error("the same process lost its CPU history")
++	}
++
++	p.pidFileTarget.startTicks--
++	if p.findPidFileProc() != nil {
++		t.Error("accepted another process with the same PID")
++	}
++}
++
++func TestMetricsPidFile_FallsBack(t *testing.T) {
++	live := startScript(t, "echo; read _")
++	zombie := startScript(t, "echo")
++	eventually(t, "the process is a zombie", func() bool {
++		_, err := readPss(zombie)
++		return err != nil
++	})
++
++	tests := []struct {
++		name  string
++		setup func(dir string)
++	}{
++		{"missing file", func(string) {}},
++		{"FIFO", func(dir string) { _ = syscall.Mkfifo(filepath.Join(dir, "service.pid"), 0o600) }},
++		{"empty", func(dir string) { writePidFile(t, dir, "") }},
++		{"text", func(dir string) { writePidFile(t, dir, "service") }},
++		{"two numbers", func(dir string) { writePidFile(t, dir, fmt.Sprintf("%d %d", live, live)) }},
++		{"zero", func(dir string) { writePidFile(t, dir, "0") }},
++		{"negative", func(dir string) { writePidFile(t, dir, fmt.Sprint(-live)) }},
++		{"too large", func(dir string) { writePidFile(t, dir, "99999999999") }},
++		{"no such process", func(dir string) { writePidFile(t, dir, "2147483647") }},
++		{"zombie", func(dir string) { writePidFile(t, dir, fmt.Sprint(zombie)) }},
++		{"older than the process", func(dir string) {
++			writePidFile(t, dir, fmt.Sprint(live))
++			backdatePidFile(t, dir)
++		}},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			dir := t.TempDir()
++			tt.setup(dir)
++			p := newPidFileProcess(t, dir)
++			if mem, cpu, ok := p.getPidFileResourceUsage(); ok {
++				t.Fatalf("measured the file: %d bytes, %f%%", mem, cpu)
++			}
++			if mem, _ := p.getResourceUsage(); mem <= 0 {
++				t.Errorf("no memory of the launched process: %d", mem)
++			}
++		})
++	}
++}
++
++func TestMetricsPidFile_Recursive(t *testing.T) {
++	dir := t.TempDir()
++	parent := startScript(t, "while :; do :; done & echo; read _")
++	writePidFile(t, dir, fmt.Sprint(parent))
++	tree := NewProcessTree(0)
++	if err := tree.Update(); err != nil {
++		t.Fatal(err)
++	}
++	descendants := tree.GetDescendants(parent)
++	if len(descendants) != 1 {
++		t.Fatalf("the script has %d descendants, want 1", len(descendants))
++	}
++	child := descendants[0]
++	p := newPidFileProcess(t, dir, withRecursiveMetrics(true), withProcessTree(tree))
++
++	// The parent only waits, so the CPU usage comes from the child.
++	eventually(t, "memory and CPU include the child", func() bool {
++		mem, cpu := p.getResourceUsage()
++		return cpu > 0 && isPssOf(t, mem, parent, child.Pid)
++	})
++	if p.pidFileTarget.descendants[child.Pid] == child {
++		t.Error("the child shares its CPU history with the process tree")
++	}
++}
++
++func TestMetricsPidFile_Config(t *testing.T) {
++	conf := types.ProcessConfig{ReplicaNum: 2, MetricsPidFile: "{{.PC_REPLICA_NUM}}.pid"}
++	other := conf
++	other.MetricsPidFile = "other.pid"
++	if conf.Compare(&other) {
++		t.Error("a changed key does not count as a change")
++	}
++	templater.New(types.Vars{}).RenderProcess(&conf)
++	if conf.MetricsPidFile != "2.pid" {
++		t.Errorf("rendered %q, want 2.pid", conf.MetricsPidFile)
++	}
++}
+diff --git a/src/app/process.go b/src/app/process.go
+index 889df52..c918bcc 100644
+--- a/src/app/process.go
++++ b/src/app/process.go
+@@ -84,6 +84,7 @@ type Process struct {
+ 	dotEnvVars           map[string]string
+ 	truncateLogs         bool
+ 	metricsProc          *puproc.Process
++	pidFileTarget        pidFileTarget // guarded by stateMtx
+ 	lastStatusPoll       time.Time
+ 	refRate              time.Duration
+ 	withRecursiveMetrics bool
+@@ -820,6 +821,9 @@ func (p *Process) getStartTime() time.Time {
+ }
+ 
+ func (p *Process) getResourceUsage() (int64, float64) {
++	if mem, cpu, ok := p.getPidFileResourceUsage(); ok {
++		return mem, cpu
++	}
+ 	if p.procConf.IsDaemon {
+ 		return -1, -1
+ 	}
+diff --git a/src/templater/templater.go b/src/templater/templater.go
+index e74c973..356f835 100644
+--- a/src/templater/templater.go
++++ b/src/templater/templater.go
+@@ -46,6 +46,7 @@ func (t *Templater) RenderProcess(proc *types.ProcessConfig) {
+ 	}
+ 	proc.WorkingDir = t.renderField("working_dir", proc.WorkingDir, proc.Vars)
+ 	proc.LogLocation = t.renderField("log_location", proc.LogLocation, proc.Vars)
++	proc.MetricsPidFile = t.renderField("metrics_pid_file", proc.MetricsPidFile, proc.Vars)
+ 	proc.Description = t.renderField("description", proc.Description, proc.Vars)
+ 	proc.ReadyLogLine = t.renderField("ready_log_line", proc.ReadyLogLine, proc.Vars)
+ 	proc.EnvFile = t.renderField("env_file", proc.EnvFile, proc.Vars)
+diff --git a/src/types/process.go b/src/types/process.go
+index ea7338c..a75a9e0 100644
+--- a/src/types/process.go
++++ b/src/types/process.go
+@@ -54,6 +54,7 @@ type (
+ 		IsElevated              bool                `yaml:"is_elevated,omitempty" json:"isElevated,omitempty"`
+ 		IsInteractive           bool                `yaml:"is_interactive,omitempty" json:"isInteractive,omitempty"`
+ 		LaunchTimeout           int                 `yaml:"launch_timeout_seconds,omitempty" json:"launchTimeout,omitempty"`
++		MetricsPidFile          string              `yaml:"metrics_pid_file,omitempty" json:"metricsPidFile,omitempty"`
+ 		IsDisabled              string              `yaml:"is_disabled,omitempty" json:"isDisabled,omitempty"`
+ 		DisableDotEnv           bool                `yaml:"is_dotenv_disabled,omitempty" json:"disableDotEnv,omitempty"`
+ 		OriginalConfig          string              `yaml:"original_config,omitempty" json:"originalConfig,omitempty"`
+@@ -144,6 +145,7 @@ func (p *ProcessConfig) Compare(another *ProcessConfig) bool {
+ 		!p.Namespace.Equal(another.Namespace) ||
+ 		p.Replicas != another.Replicas ||
+ 		p.Description != another.Description ||
++		p.MetricsPidFile != another.MetricsPidFile ||
+ 		p.IsForeground != another.IsForeground ||
+ 		p.IsTty != another.IsTty ||
+ 		p.IsInteractive != another.IsInteractive ||
