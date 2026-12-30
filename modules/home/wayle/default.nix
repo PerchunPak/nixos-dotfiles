@@ -116,20 +116,39 @@ let
     xmark = [ "ld-x" ];
   };
 
-  iconSet = pkgs.runCommandLocal "wayle-icons" { } (
-    ''
-      mkdir $out
-      cp ${./icons}/*.svg $out/
-    ''
-    + lib.concatStrings (
-      lib.mapAttrsToList (
-        icon:
-        lib.concatMapStrings (name: ''
-          cp ${./icons}/ios-${icon}-symbolic.svg $out/${name}-symbolic.svg
-        '')
-      ) bundledIcons
-    )
-  );
+  # On startup, Wayle replaces icons that are not in its own format with
+  # converted copies, and Home Manager then refuses to overwrite those copies.
+  # Convert them here, so that Wayle leaves the symlinks alone.
+  iconSet =
+    pkgs.runCommandLocal "wayle-icons"
+      {
+        nativeBuildInputs = [
+          pkgs.wayle
+          # The HTTP client in Wayle does not start without certificates
+          pkgs.cacert
+        ];
+      }
+      (
+        ''
+          export HOME=$TMPDIR XDG_DATA_HOME=$TMPDIR/data
+          wayle icons import ${./icons}
+
+          mkdir $out
+          for icon in ${./icons}/*.svg; do
+            name=$(basename "$icon")
+            # Wayle adds the "cm-" prefix on import
+            cp "$XDG_DATA_HOME/wayle/icons/hicolor/scalable/actions/cm-$name" "$out/$name"
+          done
+        ''
+        + lib.concatStrings (
+          lib.mapAttrsToList (
+            icon:
+            lib.concatMapStrings (name: ''
+              cp $out/ios-${icon}-symbolic.svg $out/${name}-symbolic.svg
+            '')
+          ) bundledIcons
+        )
+      );
 
   appSlots = 8;
 
@@ -319,8 +338,8 @@ in
       "wayle/styles/_menus.scss".source = ./menus.scss;
     };
 
-    xdg.dataFile = {
-      "wayle/icons/hicolor/scalable/actions" = lib.mkIf nixosConfig.my.gui.enable {
+    xdg.dataFile = lib.mkIf nixosConfig.my.gui.enable {
+      "wayle/icons/hicolor/scalable/actions" = {
         source = iconSet;
         recursive = true;
       };
