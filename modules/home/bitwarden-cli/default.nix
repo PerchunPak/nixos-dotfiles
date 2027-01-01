@@ -3,7 +3,7 @@
   programs.rbw = {
     enable = true;
     settings = {
-      base_url = "https://bw.perchun.it";
+      base_url = "https://bw.h4folks.com";
       email = "bw@perchun.it";
       pinentry = pkgs.pinentry-rofi;
       lock_timeout = 3 * 60 * 60;
