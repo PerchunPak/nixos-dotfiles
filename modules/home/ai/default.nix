@@ -503,6 +503,7 @@ in
       ".codex"
       ".config/antigravity"
       ".config/okane"
+      ".config/t3code-v2"
       ".gemini"
       ".grok"
       ".lumo"
